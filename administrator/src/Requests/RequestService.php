@@ -34,6 +34,9 @@ final class RequestService
     public const DESCRIPTION_MAX = 20000;
     public const ACTION_CREATE   = 'request.create';
 
+    /** How several statuses are searched: "values" first, "children" once SDP refused it. */
+    private string $statusForm = 'values';
+
     /**
      * @param  \Closure(): SdpClient  $clientFactory
      * @param  list<string>           $allowedStatuses
@@ -61,8 +64,8 @@ final class RequestService
     }
 
     /**
-     * Counts for the Dashboard. Open and on-hold requests are read (at most $maxPerStatus of each
-     * status, one search per status; rows SDP returns for other requesters are ignored, as in the
+     * Counts for the Dashboard. Open (Open, Assigned, In Progress) and on-hold requests are read
+     * (at most $maxPerStatus of each status, one search per status; rows SDP returns for other requesters are ignored, as in the
      * request list). Resolved and closed requests are only counted by SDP (get_total_count with
      * one row), so a long history does not slow the Dashboard down.
      *
@@ -72,7 +75,7 @@ final class RequestService
     {
         $sdpUserId = $identity->sdpUserId();
         // "requests:" prefix: cleared with the lists when the user creates a request.
-        $cacheKey = 'requests:stats:v6';
+        $cacheKey = 'requests:stats:v7';
         $cached   = $this->cache->get($identity, $cacheKey);
 
         if ($cached !== null) {
@@ -115,7 +118,7 @@ final class RequestService
         $rows      = [];
         $truncated = false;
 
-        foreach ($this->statusNames(['open' => 'Open', 'on_hold' => 'On Hold']) as $status) {
+        foreach ($this->openStatuses() as $status) {
             for ($start = 1; ; $start += ListInfo::MAX_ROW_COUNT) {
                 $page = $client->listRequests(new ListInfo(
                     rowCount: ListInfo::MAX_ROW_COUNT,
@@ -213,6 +216,29 @@ final class RequestService
         }
 
         return $client->listRequests(new ListInfo(rowCount: 1, startIndex: 1, searchCriteria: $criteria, getTotalCount: true))->totalCount;
+    }
+
+    /**
+     * Every configured status counted as open or on hold (Open, Assigned, In Progress, On Hold),
+     * with SDP's default name for a bucket the filter has no status for.
+     *
+     * @return list<string>
+     */
+    private function openStatuses(): array
+    {
+        $found = [];
+
+        foreach ($this->allowedStatuses as $status) {
+            $bucket = RequestStats::bucket($status);
+
+            if (\in_array($bucket, RequestStats::BUCKETS, true)) {
+                $found[$bucket][] = $status;
+            }
+        }
+
+        $found += ['open' => ['Open'], 'on_hold' => ['On Hold']];
+
+        return array_values(array_unique([...$found['open'], ...$found['on_hold']]));
     }
 
     /**
@@ -444,9 +470,10 @@ final class RequestService
     private function search(string $sdpUserId, RequestQuery $query): RequestListResult
     {
         $criteria = [['field' => 'requester.id', 'condition' => 'is', 'value' => $sdpUserId]];
+        $statuses = $query->statuses();
 
-        if ($query->status !== '') {
-            $criteria[] = ['field' => 'status.name', 'condition' => 'is', 'value' => $query->status, 'logical_operator' => 'AND'];
+        if ($statuses !== []) {
+            $criteria[] = self::statusCriterion($statuses, $this->statusForm);
         }
 
         if ($query->search !== '') {
@@ -473,6 +500,15 @@ final class RequestService
         try {
             $page = ($this->clientFactory)()->listRequests($listInfo);
         } catch (SdpException $e) {
+            // Several statuses: this build may not accept a list of values in one criterion; ask
+            // again with one criterion per status, joined by OR.
+            if (\count($statuses) > 1 && $this->statusForm === 'values' && $e->getKind() === SdpException::VALIDATION) {
+                $this->logger->info('SDP rejected a list of statuses in one search criterion; searching with one criterion per status.');
+                $this->statusForm = 'children';
+
+                return $this->search($sdpUserId, $query);
+            }
+
             if ($query->type === '' || $e->getKind() !== SdpException::VALIDATION) {
                 throw $e;
             }
@@ -503,8 +539,8 @@ final class RequestService
             ));
         }
 
-        // Re-check the type in PHP, in case SDP ignored the criterion.
-        $matching = array_values(array_filter($owned, static fn (array $r) => $query->matchesType($r)));
+        // Re-check the type and the status in PHP, in case SDP ignored a criterion.
+        $matching = array_values(array_filter($owned, static fn (array $r) => $query->matchesType($r) && $query->matchesStatus($r)));
 
         return new RequestListResult(
             array_map(static fn (array $r) => RequestSummary::fromSdp($r), $matching),
@@ -512,6 +548,35 @@ final class RequestService
             $page->hasMoreRows,
             \count($matching) === \count($page->items) ? $page->totalCount : null
         );
+    }
+
+    /**
+     * The status part of a request search: one status, or several (Open, Assigned, In Progress)
+     * as a list of values ("values") or as one criterion per status joined by OR ("children").
+     *
+     * @param  list<string>  $statuses
+     *
+     * @return array<string, mixed>
+     */
+    private static function statusCriterion(array $statuses, string $form): array
+    {
+        if (\count($statuses) === 1) {
+            return ['field' => 'status.name', 'condition' => 'is', 'value' => $statuses[0], 'logical_operator' => 'AND'];
+        }
+
+        if ($form === 'values') {
+            return ['field' => 'status.name', 'condition' => 'is', 'values' => $statuses, 'logical_operator' => 'AND'];
+        }
+
+        $first = array_shift($statuses);
+
+        return [
+            'field'            => 'status.name',
+            'condition'        => 'is',
+            'value'            => $first,
+            'logical_operator' => 'AND',
+            'children'         => array_map(static fn (string $s): array => ['field' => 'status.name', 'condition' => 'is', 'value' => $s, 'logical_operator' => 'OR'], $statuses),
+        ];
     }
 
     private function findById(Identity $identity, RequestQuery $query): RequestListResult
@@ -522,7 +587,7 @@ final class RequestService
             return new RequestListResult([], 1, false, 0);
         }
 
-        if ($query->status !== '' && SdpFields::name($request, 'status') !== $query->status) {
+        if (!$query->matchesStatus($request)) {
             return new RequestListResult([], 1, false, 0);
         }
 

@@ -72,6 +72,12 @@ def text(html):
     return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html))
 
 
+def run_text_excerpt(html, word):
+    t = text(html)
+    i = t.find(word)
+    return t[max(0, i - 40):i + 120]
+
+
 def sdp_calls():
     if not os.path.isfile(SDP_LOG):
         return []
@@ -120,7 +126,7 @@ def main():
     # --- Administrator: CSRF and saving the settings -----------------------------------------
     settings = {
         'jform[base_url]': SDP, 'jform[connect_via]': '', 'jform[service_key]': KEY, 'jform[verify_ssl]': '1', 'jform[ca_bundle]': '',
-        'jform[ssl_pin]': '', 'jform[timeout]': '20', 'jform[connect_timeout]': '5', 'jform[request_statuses]': 'Open, Onhold, Resolved, Closed',
+        'jform[ssl_pin]': '', 'jform[timeout]': '20', 'jform[connect_timeout]': '5', 'jform[request_statuses]': 'Open, Assigned, In Progress, Onhold, Resolved, Closed',
         'jform[approval_account_email]': 'api@example.com', 'jform[approval_modules][]': ['request'], 'jform[auto_approve_matches]': '1',
         'jform[cache_minutes]': '0', 'jform[parallel_requests]': '4', 'jform[rate_create_per_hour]': '3', 'jform[rate_decide_per_hour]': '30',
     }
@@ -197,9 +203,25 @@ def main():
     check('site: My Requests never lists another user\'s requests', 'Private request of Mona' not in html and 'Budget approval of Mona' not in html)
     check('site: a subject with markup is escaped', 'Laptop &lt;b&gt;broken&lt;/b&gt;' in html and 'Laptop <b>broken</b>' not in html)
 
+    check('site: My Requests shows Open, Assigned and In Progress by default', all(t in html for t in ['Laptop', 'ASSIGNED-ONE', 'INPROGRESS-ONE']) and 'CLOSED-ONE' not in html and 'New mouse' not in html)
+    check('site: the status filter offers Open, Assigned and In Progress together, and each alone',
+          re.search(r'<option value="active" selected>Open, Assigned, In Progress</option>', html) is not None
+          and '<option value="Assigned"' in html and '<option value="In Progress"' in html, re.findall(r'<option value="[^"]*"[^>]*>[^<]*', html)[:9])
+
+    status, html, _, _ = ali.request('/' + OPTION + '&view=requests&status=In%20Progress')
+    check('site: the In Progress filter shows only In Progress requests', 'INPROGRESS-ONE' in html and 'ASSIGNED-ONE' not in html and 'Laptop' not in html)
+
+    status, html, _, _ = ali.request('/' + OPTION + '&view=requests&status=all')
+    check('site: All statuses also shows closed requests', 'CLOSED-ONE' in html and 'ASSIGNED-ONE' in html)
+
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=100')
     check('site: the request page shows the description as text', status == 200 and 'dark' in html and '<script>alert(1)</script>' not in html and not php_problems(html), php_problems(html) or status)
     check('site: the conversation shows notes for the requester only', 'VISIBLE-NOTE' in html and 'INTERNAL-TECH-NOTE' not in html)
+
+    status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=102')
+    check('site: the request page shows Assigned as a blue badge', status == 200 and 'sdp-tone-blue">Assigned<' in html and not php_problems(html), php_problems(html) or status)
+    status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=103')
+    check('site: the request page shows In Progress as a blue badge', status == 200 and 'sdp-tone-blue">In Progress<' in html, status)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=300')
     check('site: another user\'s request is a 404 (no IDOR)', status == 404 and 'SECRET-SALARY-DATA' not in html, status)
@@ -218,6 +240,11 @@ def main():
         if view == 'approvals':
             check('site: My Approvals shows the approval waiting for the user', 'Budget approval of Mona' in html and 'Private request of Mona' not in html)
         if view == 'dashboard':
+            m = re.search(r'Open requests\s*</[^>]+>\s*<[^>]+>\s*(\d+)', html)
+            check('site: the Dashboard counts Assigned and In Progress as open', m is not None and m.group(1) == '3', m.group(1) if m else run_text_excerpt(html, 'Open requests'))
+            check('site: the Open figure links to the new filter', 'status=active' in html)
+            check('site: the Open tile says it includes Assigned and In Progress', 'sdp-tile-sub">Open, Assigned, In Progress<' in html)
+            check('site: the charts say which statuses they count', 'Open, Assigned, In Progress and On Hold requests.' in html)
             check('site: no style attributes on the dashboard (strict CSP)', ' style="' not in html.split('com-servicedeskplus', 1)[-1])
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=assets&show=previous')

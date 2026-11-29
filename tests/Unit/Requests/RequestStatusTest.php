@@ -1,0 +1,128 @@
+<?php
+
+/**
+ * @license GNU General Public License version 2 or later
+ */
+
+namespace SdpPortal\Component\ServiceDeskPlus\Tests\Unit\Requests;
+
+use Psr\Log\NullLogger;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Api\Transport\TransportResponse;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Identity\Identity;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestQuery;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestService;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestStats;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Security\RateLimiter;
+use SdpPortal\Component\ServiceDeskPlus\Site\View\Ui;
+use SdpPortal\Component\ServiceDeskPlus\Tests\Support\ArrayCache;
+use SdpPortal\Component\ServiceDeskPlus\Tests\Support\FakeTransport;
+use SdpPortal\Component\ServiceDeskPlus\Tests\Support\RecordingAudit;
+use SdpPortal\Component\ServiceDeskPlus\Tests\Support\SdpTestCase;
+
+final class RequestStatusTest extends SdpTestCase
+{
+    private const STATUSES = ['Open', 'Assigned', 'In Progress', 'On Hold', 'Resolved', 'Closed'];
+
+    public function testAssignedAndInProgressCountAsOpen(): void
+    {
+        self::assertSame('open', RequestStats::bucket('Assigned'));
+        self::assertSame('open', RequestStats::bucket(' in progress '));
+        self::assertSame('on_hold', RequestStats::bucket('On Hold'));
+        self::assertSame('blue', Ui::tone('In Progress'));
+        self::assertSame(['Open', 'Assigned', 'In Progress'], RequestQuery::activeOf(self::STATUSES));
+    }
+
+    public function testMyRequestsShowsOpenAssignedAndInProgressByDefault(): void
+    {
+        $status = RequestQuery::statusFromInput(null, self::STATUSES);
+        $query  = new RequestQuery(status: $status, allowedStatuses: self::STATUSES);
+
+        self::assertSame(RequestQuery::ACTIVE, $query->status);
+        self::assertSame(['Open', 'Assigned', 'In Progress'], $query->statuses());
+        self::assertSame(['Open', 'Assigned', 'In Progress'], $query->withCategory('Hardware')->statuses());
+    }
+
+    public function testEachStatusCanStillBeChosenAlone(): void
+    {
+        self::assertSame(['Assigned'], (new RequestQuery(status: 'Assigned', allowedStatuses: self::STATUSES))->statuses());
+        self::assertSame([], (new RequestQuery(status: RequestQuery::statusFromInput('all', self::STATUSES), allowedStatuses: self::STATUSES))->statuses());
+        // A status that is not configured falls back to all statuses.
+        self::assertSame([], (new RequestQuery(status: 'Secret', allowedStatuses: self::STATUSES))->statuses());
+    }
+
+    public function testWithoutAnOpenStatusTheDefaultIsAllStatuses(): void
+    {
+        self::assertSame('', RequestQuery::statusFromInput(null, ['Resolved', 'Closed']));
+        self::assertSame('', (new RequestQuery(status: RequestQuery::ACTIVE, allowedStatuses: ['Resolved', 'Closed']))->status);
+    }
+
+    private function service(\Closure $handler): RequestService
+    {
+        $client = $this->client($handler);
+        $audit  = new RecordingAudit();
+
+        return new RequestService(static fn () => $client, new ArrayCache(), $audit, new RateLimiter($audit), new NullLogger(), self::STATUSES, 10);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function rows(): array
+    {
+        return [
+            ['id' => '1', 'subject' => 'A', 'requester' => ['id' => '501'], 'status' => ['name' => 'Open']],
+            ['id' => '2', 'subject' => 'B', 'requester' => ['id' => '501'], 'status' => ['name' => 'Assigned']],
+            ['id' => '3', 'subject' => 'C', 'requester' => ['id' => '501'], 'status' => ['name' => 'In Progress']],
+            ['id' => '4', 'subject' => 'D', 'requester' => ['id' => '501'], 'status' => ['name' => 'Closed']],
+        ];
+    }
+
+    public function testTheDefaultListSearchesTheThreeStatusesAtOnce(): void
+    {
+        $service = $this->service(static fn (): TransportResponse => FakeTransport::json(['requests' => self::rows(), 'list_info' => ['has_more_rows' => false, 'total_count' => 4]]));
+        $query   = new RequestQuery(status: RequestQuery::ACTIVE, allowedStatuses: self::STATUSES);
+
+        $result = $service->listForUser(Identity::matched(7, '501'), $query);
+        $sent   = FakeTransport::inputData($this->transport->sent[0])['list_info']['search_criteria'];
+
+        self::assertSame(['field' => 'requester.id', 'condition' => 'is', 'value' => '501'], $sent[0]);
+        self::assertSame(['Open', 'Assigned', 'In Progress'], $sent[1]['values']);
+        // A row of another status (the server ignored the criterion) is not shown.
+        self::assertSame(['1', '2', '3'], array_map(static fn ($r): string => $r->id, $result->items));
+    }
+
+    public function testAServerThatRefusesAListOfValuesIsAskedWithOneCriterionPerStatus(): void
+    {
+        $service = $this->service(static function (string $method, string $url): TransportResponse {
+            $criteria = FakeTransport::inputData(['method' => 'GET', 'url' => $url, 'body' => null])['list_info']['search_criteria'];
+
+            return isset($criteria[1]['values'])
+                ? FakeTransport::json(['response_status' => ['status' => 'failed', 'messages' => [['status_code' => 4012, 'message' => 'Invalid input']]]], 400)
+                : FakeTransport::json(['requests' => \array_slice(self::rows(), 0, 3), 'list_info' => ['has_more_rows' => false]]);
+        });
+
+        $result = $service->listForUser(Identity::matched(7, '501'), new RequestQuery(status: RequestQuery::ACTIVE, allowedStatuses: self::STATUSES));
+        $second = FakeTransport::inputData($this->transport->sent[1])['list_info']['search_criteria'][1];
+
+        self::assertCount(2, $this->transport->sent);
+        self::assertSame('Open', $second['value']);
+        self::assertSame(['Assigned', 'In Progress'], array_column($second['children'], 'value'));
+        self::assertSame(['OR', 'OR'], array_column($second['children'], 'logical_operator'));
+        self::assertCount(3, $result->items);
+    }
+
+    public function testTheDashboardReadsEveryOpenAndOnHoldStatus(): void
+    {
+        $service = $this->service(static fn (): TransportResponse => FakeTransport::json(['requests' => [], 'list_info' => ['has_more_rows' => false, 'total_count' => 0]]));
+        $service->statsForUser(Identity::matched(7, '501'));
+
+        $read = [];
+
+        foreach ($this->transport->sent as $call) {
+            $criteria = FakeTransport::inputData($call)['list_info']['search_criteria'];
+            $read[]   = $criteria[1]['value'] ?? null;
+        }
+
+        foreach (['Open', 'Assigned', 'In Progress', 'On Hold'] as $status) {
+            self::assertContains($status, $read);
+        }
+    }
+}

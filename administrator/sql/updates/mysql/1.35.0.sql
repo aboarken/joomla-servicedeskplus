@@ -1,0 +1,1 @@
+-- No schema changes in 1.35.0 (the status list is updated by script.php).

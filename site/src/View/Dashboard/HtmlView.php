@@ -16,6 +16,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Api\SdpException;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Approvals\ApprovalModule;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestQuery;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestStats;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Users\UserProfile;
 use SdpPortal\Component\ServiceDeskPlus\Site\Model\DashboardModel;
@@ -36,6 +37,17 @@ final class HtmlView extends BaseHtmlView
     public ?RequestStats $requests = null;
 
     public string $requestsError = '';
+
+    /** @var list<string> Statuses counted as open (Open, Assigned, In Progress), as configured */
+    public array $openStatuses = [];
+
+    /**
+     * What the Open figures include, e.g. "Open, Assigned, In Progress"; '' when only one status.
+     */
+    public function openIncludes(): string
+    {
+        return \count($this->openStatuses) > 1 ? implode(', ', $this->openStatuses) : '';
+    }
 
     /** @var array<string, string> request bucket => status name of the My Requests filter */
     public array $statusNames = [];
@@ -92,6 +104,8 @@ final class HtmlView extends BaseHtmlView
                 foreach ($model->getRequestStatuses() as $status) {
                     $this->statusNames[RequestStats::bucket($status)] ??= $status;
                 }
+
+                $this->openStatuses = RequestQuery::activeOf($model->getRequestStatuses());
             } catch (SdpException $e) {
                 $this->requestsError = Text::_($e->getLanguageKey());
             }
@@ -163,7 +177,10 @@ final class HtmlView extends BaseHtmlView
      */
     public function statusUrl(string $bucket, string $type = ''): string
     {
-        $status = isset($this->statusNames[$bucket]) ? rawurlencode($this->statusNames[$bucket]) : 'all';
+        // Open counts Open, Assigned and In Progress: the same filter on My Requests.
+        $status = $bucket === 'open' && isset($this->statusNames[$bucket])
+            ? RequestQuery::ACTIVE
+            : (isset($this->statusNames[$bucket]) ? rawurlencode($this->statusNames[$bucket]) : 'all');
 
         return $this->url('requests&status=' . $status . ($type !== '' ? '&type=' . rawurlencode($type) : ''));
     }

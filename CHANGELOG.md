@@ -3,6 +3,20 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.35.0] - 2026-11-29
+
+### Added
+- **"Assigned" and "In Progress" request statuses.**
+  - They are in the default status list. On update, they are added right after "Open" to a site's list when missing. A list without "Open" is left as it is.
+  - Both are offered in the My Requests status filter and shown in blue, like Open.
+
+### Changed
+- **My Requests shows Open, Assigned and In Progress by default.** A new filter option, "Open, Assigned, In Progress", selects them together; each can still be chosen alone, and *All statuses* shows everything.
+  - The statuses are searched in one call (a list of values). A ServiceDesk Plus build that refuses that is asked again with one criterion per status, joined by OR.
+  - Rows of another status are dropped in PHP, in case the server ignores the criterion.
+- **Dashboard:** *Open requests*, the Open tile and the category, age and priority charts also count Assigned and In Progress requests. The Open figures link to the new filter. The Open tile lists the statuses it includes, and the charts say "Open, Assigned, In Progress and On Hold requests".
+- **Every page that shows a request status** (My Requests, request details, approvals, Dashboard) shows Assigned and In Progress in blue, like Open.
+
 ## [1.34.0] - 2026-11-24
 
 Second audit round (report: `docs/audit/2026-11-audit-2.md`). For the first time the component was installed, upgraded, exercised and uninstalled in a real Joomla 6.2.1 site (PostgreSQL) against a stand-in ServiceDesk Plus server.

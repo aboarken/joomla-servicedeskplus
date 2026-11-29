@@ -560,6 +560,13 @@
   font-weight: 600;
 }
 
+.com-servicedeskplus .sdp-tile-sub {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--sdp-text-muted);
+}
+
 .com-servicedeskplus .sdp-tile-meta {
   margin-top: 0.5rem;
   font-size: 0.8125rem;

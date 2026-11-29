@@ -193,12 +193,13 @@ final class RequestStats
     public static function bucket(string $status): string
     {
         return match (mb_strtolower(trim($status))) {
-            'open'                  => 'open',
-            'on hold', 'onhold'     => 'on_hold',
-            'resolved'              => 'resolved',
-            'closed'                => 'closed',
-            'canceled', 'cancelled' => 'canceled',
-            default                 => 'other',
+            // Assigned and In Progress are open requests someone is working on.
+            'open', 'assigned', 'in progress', 'inprogress' => 'open',
+            'on hold', 'onhold'                             => 'on_hold',
+            'resolved'                                      => 'resolved',
+            'closed'                                        => 'closed',
+            'canceled', 'cancelled'                         => 'canceled',
+            default                                         => 'other',
         };
     }
 
