@@ -327,6 +327,9 @@ $tiles = [
                                     <a class="sdp-tile-main" href="<?php echo $this->statusUrl($bucket); ?>">
                                         <span class="sdp-tile-value"><?php echo $total === null ? '—' : number_format($total); ?></span>
                                         <span class="sdp-tile-label"><?php echo Text::_($labelKey); ?></span>
+                                        <?php if ($bucket === 'open' && $this->openIncludes() !== '') : ?>
+                                            <span class="sdp-tile-sub"><?php echo $this->escape($this->openIncludes()); ?></span>
+                                        <?php endif; ?>
                                     </a>
                                     <?php if ($i !== null && $s !== null) : ?>
                                         <div class="sdp-tile-meta">

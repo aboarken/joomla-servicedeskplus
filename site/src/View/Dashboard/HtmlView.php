@@ -38,6 +38,17 @@ final class HtmlView extends BaseHtmlView
 
     public string $requestsError = '';
 
+    /** @var list<string> Statuses counted as open (Open, Assigned, In Progress), as configured */
+    public array $openStatuses = [];
+
+    /**
+     * What the Open figures include, e.g. "Open, Assigned, In Progress"; '' when only one status.
+     */
+    public function openIncludes(): string
+    {
+        return \count($this->openStatuses) > 1 ? implode(', ', $this->openStatuses) : '';
+    }
+
     /** @var array<string, string> request bucket => status name of the My Requests filter */
     public array $statusNames = [];
 
@@ -93,6 +104,8 @@ final class HtmlView extends BaseHtmlView
                 foreach ($model->getRequestStatuses() as $status) {
                     $this->statusNames[RequestStats::bucket($status)] ??= $status;
                 }
+
+                $this->openStatuses = RequestQuery::activeOf($model->getRequestStatuses());
             } catch (SdpException $e) {
                 $this->requestsError = Text::_($e->getLanguageKey());
             }

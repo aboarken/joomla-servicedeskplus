@@ -14,7 +14,8 @@ Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic
 - **My Requests shows Open, Assigned and In Progress by default.** A new filter option, "Open, Assigned, In Progress", selects them together; each can still be chosen alone, and *All statuses* shows everything.
   - The statuses are searched in one call (a list of values). A ServiceDesk Plus build that refuses that is asked again with one criterion per status, joined by OR.
   - Rows of another status are dropped in PHP, in case the server ignores the criterion.
-- **Dashboard:** *Open requests*, the Open tile and the category, age and priority charts also count Assigned and In Progress requests. The Open figures link to the new filter.
+- **Dashboard:** *Open requests*, the Open tile and the category, age and priority charts also count Assigned and In Progress requests. The Open figures link to the new filter. The Open tile lists the statuses it includes, and the charts say "Open, Assigned, In Progress and On Hold requests".
+- **Every page that shows a request status** (My Requests, request details, approvals, Dashboard) shows Assigned and In Progress in blue, like Open.
 
 ## [1.34.0] - 2026-11-24
 
