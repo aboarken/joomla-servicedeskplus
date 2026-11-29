@@ -146,6 +146,7 @@ return new class () implements ServiceProviderInterface {
 
                     $trashed = $this->trashObsoleteMenuItems($db);
                     $this->deleteObsoleteSettings($db);
+                    $this->addWorkingStatuses($db);
 
                     $app = Factory::getApplication();
 
@@ -213,6 +214,52 @@ return new class () implements ServiceProviderInterface {
                     }
 
                     return $count;
+                }
+
+                /**
+                 * 1.35.0: "Assigned" and "In Progress" join the status filter of an existing site,
+                 * right after "Open", when they are not in it yet. A list the administrator
+                 * emptied (all statuses only) or that has no "Open" is left as it is.
+                 */
+                private function addWorkingStatuses(DatabaseInterface $db): void
+                {
+                    try {
+                        $query = $db->createQuery()
+                            ->select($db->quoteName('value'))
+                            ->from($db->quoteName('#__sdp_settings'))
+                            ->where($db->quoteName('name') . ' = ' . $db->quote('request_statuses'));
+                        $stored = $db->setQuery($query)->loadResult();
+
+                        if (!\is_string($stored) || trim($stored) === '') {
+                            return;
+                        }
+
+                        $list  = array_values(array_filter(array_map('trim', explode(',', $stored)), static fn (string $s): bool => $s !== ''));
+                        $lower = array_map('mb_strtolower', $list);
+                        $open  = array_search('open', $lower, true);
+
+                        if ($open === false) {
+                            return;
+                        }
+
+                        $add = array_values(array_filter(['Assigned', 'In Progress'], static fn (string $s): bool => !\in_array(mb_strtolower($s), $lower, true)));
+
+                        if ($add === []) {
+                            return;
+                        }
+
+                        array_splice($list, $open + 1, 0, $add);
+                        $value = implode(',', $list);
+
+                        $update = $db->createQuery()
+                            ->update($db->quoteName('#__sdp_settings'))
+                            ->set($db->quoteName('value') . ' = :value')
+                            ->where($db->quoteName('name') . ' = ' . $db->quote('request_statuses'))
+                            ->bind(':value', $value);
+                        $db->setQuery($update)->execute();
+                    } catch (\Throwable) {
+                        // Not critical: the administrator can add them under Integration Settings.
+                    }
                 }
 
                 private function deleteObsoleteSettings(DatabaseInterface $db): void

@@ -16,6 +16,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Api\SdpException;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Approvals\ApprovalModule;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestQuery;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestStats;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Users\UserProfile;
 use SdpPortal\Component\ServiceDeskPlus\Site\Model\DashboardModel;
@@ -163,7 +164,10 @@ final class HtmlView extends BaseHtmlView
      */
     public function statusUrl(string $bucket, string $type = ''): string
     {
-        $status = isset($this->statusNames[$bucket]) ? rawurlencode($this->statusNames[$bucket]) : 'all';
+        // Open counts Open, Assigned and In Progress: the same filter on My Requests.
+        $status = $bucket === 'open' && isset($this->statusNames[$bucket])
+            ? RequestQuery::ACTIVE
+            : (isset($this->statusNames[$bucket]) ? rawurlencode($this->statusNames[$bucket]) : 'all');
 
         return $this->url('requests&status=' . $status . ($type !== '' ? '&type=' . rawurlencode($type) : ''));
     }

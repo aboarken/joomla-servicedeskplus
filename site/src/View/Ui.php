@@ -16,7 +16,7 @@ namespace SdpPortal\Component\ServiceDeskPlus\Site\View;
 final class Ui
 {
     /**
-     * Colour ("tone") of a ServiceDesk Plus status: request statuses (Open, On Hold, Resolved,
+     * Colour ("tone") of a ServiceDesk Plus status: request statuses (Open, Assigned, In Progress, On Hold, Resolved,
      * Closed, Canceled) and approval statuses (Pending, Approved, Rejected).
      */
     public static function tone(string $status): string
@@ -24,14 +24,14 @@ final class Ui
         $s = mb_strtolower(trim($status));
 
         return match (true) {
-            $s === 'open'                                          => 'blue',
-            \in_array($s, ['on hold', 'onhold'], true)            => 'amber',
-            $s === 'resolved', str_contains($s, 'approved')       => 'green',
-            $s === 'closed'                                        => 'slate',
+            \in_array($s, ['open', 'assigned', 'in progress', 'inprogress'], true) => 'blue',
+            \in_array($s, ['on hold', 'onhold'], true)                           => 'amber',
+            $s === 'resolved', str_contains($s, 'approved')                      => 'green',
+            $s === 'closed'                                                       => 'slate',
             \in_array($s, ['canceled', 'cancelled'], true),
-            str_contains($s, 'reject'), str_contains($s, 'denied') => 'red',
-            str_contains($s, 'pending'), str_contains($s, 'waiting') => 'purple',
-            default                                                => 'muted',
+            str_contains($s, 'reject'), str_contains($s, 'denied')                => 'red',
+            str_contains($s, 'pending'), str_contains($s, 'waiting')              => 'purple',
+            default                                                               => 'muted',
         };
     }
 
