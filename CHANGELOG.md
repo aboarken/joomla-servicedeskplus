@@ -3,6 +3,11 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.35.1] - 2026-11-29
+
+### Fixed
+- **An open filter list covered the site menu.** The browser draws the open list of a filter above the whole page; when the pointer then moved to the site menu, the menu opened behind it. The list now closes as soon as the pointer leaves the filter bar. This applies to My Requests, My Approvals, My Loans and Announcements.
+
 ## [1.35.0] - 2026-11-29
 
 ### Added
