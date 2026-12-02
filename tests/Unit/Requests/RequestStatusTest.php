@@ -21,13 +21,16 @@ use SdpPortal\Component\ServiceDeskPlus\Tests\Support\SdpTestCase;
 
 final class RequestStatusTest extends SdpTestCase
 {
-    private const STATUSES = ['Open', 'Assigned', 'In Progress', 'On Hold', 'Resolved', 'Closed'];
+    private const STATUSES = ['Open', 'Assigned', 'In Progress', 'On Hold', 'Resolved', 'Closed', 'Canceled'];
 
     public function testAssignedAndInProgressCountAsOpen(): void
     {
         self::assertSame('open', RequestStats::bucket('Assigned'));
         self::assertSame('open', RequestStats::bucket(' in progress '));
         self::assertSame('on_hold', RequestStats::bucket('On Hold'));
+        self::assertSame('canceled', RequestStats::bucket('Canceled'));
+        self::assertSame('red', Ui::tone('Canceled'));
+        self::assertNotContains('Canceled', RequestQuery::activeOf(self::STATUSES));
         self::assertSame('blue', Ui::tone('In Progress'));
         self::assertSame(['Open', 'Assigned', 'In Progress'], RequestQuery::activeOf(self::STATUSES));
     }
@@ -121,7 +124,7 @@ final class RequestStatusTest extends SdpTestCase
             $read[]   = $criteria[1]['value'] ?? null;
         }
 
-        foreach (['Open', 'Assigned', 'In Progress', 'On Hold'] as $status) {
+        foreach (['Open', 'Assigned', 'In Progress', 'On Hold', 'Resolved', 'Closed', 'Canceled'] as $status) {
             self::assertContains($status, $read);
         }
     }

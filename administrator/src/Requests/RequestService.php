@@ -75,7 +75,7 @@ final class RequestService
     {
         $sdpUserId = $identity->sdpUserId();
         // "requests:" prefix: cleared with the lists when the user creates a request.
-        $cacheKey = 'requests:stats:v7';
+        $cacheKey = 'requests:stats:v8';
         $cached   = $this->cache->get($identity, $cacheKey);
 
         if ($cached !== null) {
@@ -153,7 +153,7 @@ final class RequestService
     }
 
     /**
-     * Resolved and closed requests of the user, counted by SDP: incidents, service requests and
+     * Resolved, closed and canceled requests of the user, counted by SDP: incidents, service requests and
      * all. The split is left out (null) when SDP cannot search on the request type or its counts
      * do not add up; a count SDP does not give stays null.
      *
@@ -164,7 +164,7 @@ final class RequestService
         $counted    = [];
         $typeSearch = true;
 
-        foreach ($this->statusNames(['resolved' => 'Resolved', 'closed' => 'Closed']) as $bucket => $status) {
+        foreach ($this->statusNames(['resolved' => 'Resolved', 'closed' => 'Closed', 'canceled' => 'Canceled']) as $bucket => $status) {
             $counts = ['incident' => null, 'service' => null, 'total' => null];
 
             try {

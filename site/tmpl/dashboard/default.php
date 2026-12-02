@@ -54,6 +54,7 @@ $tiles = [
     'on_hold'  => ['COM_SERVICEDESKPLUS_DASHBOARD_ON_HOLD', 'amber'],
     'resolved' => ['COM_SERVICEDESKPLUS_DASHBOARD_RESOLVED', 'green'],
     'closed'   => ['COM_SERVICEDESKPLUS_DASHBOARD_CLOSED', 'slate'],
+    'canceled' => ['COM_SERVICEDESKPLUS_DASHBOARD_CANCELED', 'red'],
 ];
 ?>
 <div class="com-servicedeskplus sdp-dashboard" data-sdp-root="dashboard">
@@ -317,7 +318,7 @@ $tiles = [
                     <div class="sdp-panel-body">
                         <div class="sdp-tiles">
                             <?php foreach ($tiles as $bucket => [$labelKey, $tone]) :
-                                // Open and on hold: counted from the rows read; resolved and closed: counted by SDP.
+                                // Open and on hold: counted from the rows read; resolved, closed and canceled: counted by SDP.
                                 $counted = $r->counted[$bucket] ?? null;
                                 $i       = $counted !== null ? $counted['incident'] : (int) ($r->incident[$bucket] ?? 0);
                                 $s       = $counted !== null ? $counted['service'] : (int) ($r->service[$bucket] ?? 0);

@@ -533,6 +533,11 @@
   gap: 0.75rem;
 }
 
+/* An odd last tile (Canceled, the fifth) takes the whole row. */
+.com-servicedeskplus .sdp-tiles > .sdp-tile:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .com-servicedeskplus .sdp-tile {
   padding: 0.875rem 1rem;
   background: var(--sdp-tone-soft);

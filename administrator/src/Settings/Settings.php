@@ -34,7 +34,7 @@ final class Settings
         'parallel_requests'    => '6',
         'rate_create_per_hour' => '10',
         'rate_decide_per_hour' => '30',
-        'request_statuses'     => 'Open,Assigned,In Progress,On Hold,Resolved,Closed',
+        'request_statuses'     => 'Open,Assigned,In Progress,On Hold,Resolved,Closed,Canceled',
         // E-mail of the SDP technician that owns the service key; empty = no approval fallback.
         'approval_account_email' => '',
         // Modules whose approvals My Approvals checks.

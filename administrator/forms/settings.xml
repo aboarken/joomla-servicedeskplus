@@ -92,7 +92,7 @@
             description="COM_SERVICEDESKPLUS_SETTINGS_REQUEST_STATUSES_DESC"
             rows="3"
             filter="string"
-            default="Open,Assigned,In Progress,On Hold,Resolved,Closed"
+            default="Open,Assigned,In Progress,On Hold,Resolved,Closed,Canceled"
         />
     </fieldset>
 

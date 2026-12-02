@@ -126,7 +126,7 @@ def main():
     # --- Administrator: CSRF and saving the settings -----------------------------------------
     settings = {
         'jform[base_url]': SDP, 'jform[connect_via]': '', 'jform[service_key]': KEY, 'jform[verify_ssl]': '1', 'jform[ca_bundle]': '',
-        'jform[ssl_pin]': '', 'jform[timeout]': '20', 'jform[connect_timeout]': '5', 'jform[request_statuses]': 'Open, Assigned, In Progress, Onhold, Resolved, Closed',
+        'jform[ssl_pin]': '', 'jform[timeout]': '20', 'jform[connect_timeout]': '5', 'jform[request_statuses]': 'Open, Assigned, In Progress, Onhold, Resolved, Closed, Canceled',
         'jform[approval_account_email]': 'api@example.com', 'jform[approval_modules][]': ['request'], 'jform[auto_approve_matches]': '1',
         'jform[cache_minutes]': '0', 'jform[parallel_requests]': '4', 'jform[rate_create_per_hour]': '3', 'jform[rate_decide_per_hour]': '30',
     }
@@ -203,7 +203,7 @@ def main():
     check('site: My Requests never lists another user\'s requests', 'Private request of Mona' not in html and 'Budget approval of Mona' not in html)
     check('site: a subject with markup is escaped', 'Laptop &lt;b&gt;broken&lt;/b&gt;' in html and 'Laptop <b>broken</b>' not in html)
 
-    check('site: My Requests shows Open, Assigned and In Progress by default', all(t in html for t in ['Laptop', 'ASSIGNED-ONE', 'INPROGRESS-ONE']) and 'CLOSED-ONE' not in html and 'New mouse' not in html)
+    check('site: My Requests shows Open, Assigned and In Progress by default', all(t in html for t in ['Laptop', 'ASSIGNED-ONE', 'INPROGRESS-ONE']) and 'CLOSED-ONE' not in html and 'CANCELED-ONE' not in html and 'New mouse' not in html)
     check('site: the status filter offers Open, Assigned and In Progress together, and each alone',
           re.search(r'<option value="active" selected>Open, Assigned, In Progress</option>', html) is not None
           and '<option value="Assigned"' in html and '<option value="In Progress"' in html, re.findall(r'<option value="[^"]*"[^>]*>[^<]*', html)[:9])
@@ -212,7 +212,10 @@ def main():
     check('site: the In Progress filter shows only In Progress requests', 'INPROGRESS-ONE' in html and 'ASSIGNED-ONE' not in html and 'Laptop' not in html)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=requests&status=all')
-    check('site: All statuses also shows closed requests', 'CLOSED-ONE' in html and 'ASSIGNED-ONE' in html)
+    check('site: All statuses also shows closed and canceled requests', 'CLOSED-ONE' in html and 'CANCELED-ONE' in html and 'ASSIGNED-ONE' in html)
+
+    status, html, _, _ = ali.request('/' + OPTION + '&view=requests&status=Canceled')
+    check('site: the Canceled filter shows only canceled requests, in red', 'CANCELED-ONE' in html and 'CLOSED-ONE' not in html and 'sdp-tone-red">Canceled<' in html)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=100')
     check('site: the request page shows the description as text', status == 200 and 'dark' in html and '<script>alert(1)</script>' not in html and not php_problems(html), php_problems(html) or status)
@@ -245,6 +248,9 @@ def main():
             check('site: the Open figure links to the new filter', 'status=active' in html)
             check('site: the Open tile says it includes Assigned and In Progress', 'sdp-tile-sub">Open, Assigned, In Progress<' in html)
             check('site: the charts say which statuses they count', 'Open, Assigned, In Progress and On Hold requests.' in html)
+            m = re.search(r'sdp-tile-value">(\d+)</span>\s*<span class="sdp-tile-label">Canceled<', html)
+            check('site: the Dashboard has a Canceled tile with the count', m is not None and m.group(1) == '1', m.group(1) if m else run_text_excerpt(html, 'Canceled'))
+            check('site: the Canceled tile links to the Canceled filter', 'status=Canceled' in html)
             check('site: no style attributes on the dashboard (strict CSP)', ' style="' not in html.split('com-servicedeskplus', 1)[-1])
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=assets&show=previous')
