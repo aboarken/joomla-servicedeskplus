@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "com_servicedeskplus",
-  "version": "1.37.1",
+  "version": "1.38.0",
   "description": "ServiceDesk Plus portal assets",
   "license": "GPL-2.0-or-later",
   "assets": [
@@ -27,6 +27,15 @@
       "name": "com_servicedeskplus.filters",
       "type": "script",
       "uri": "com_servicedeskplus/filters.js",
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
+      "name": "com_servicedeskplus.expand",
+      "type": "script",
+      "uri": "com_servicedeskplus/expand.js",
       "attributes": {
         "defer": true
       },

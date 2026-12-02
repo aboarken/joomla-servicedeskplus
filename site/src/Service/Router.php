@@ -58,6 +58,13 @@ final class Router extends RouterView
         $announcement->setKey('id')->setParent($announcements);
         $this->registerView($announcement);
 
+        $projects = new RouterViewConfiguration('projects');
+        $this->registerView($projects);
+
+        $project = new RouterViewConfiguration('project');
+        $project->setKey('id')->setParent($projects);
+        $this->registerView($project);
+
         parent::__construct($app, $menu);
 
         $this->attachRule(new MenuRules($this));
@@ -89,6 +96,19 @@ final class Router extends RouterView
     }
 
     public function getAssetId($segment, $query): string|false
+    {
+        return $this->getRequestId($segment, $query);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getProjectSegment($id, $query): array
+    {
+        return $this->getRequestSegment($id, $query);
+    }
+
+    public function getProjectId($segment, $query): string|false
     {
         return $this->getRequestId($segment, $query);
     }

@@ -35,6 +35,31 @@ $seed = static fn (): array => [
         '200' => ['id' => '200', 'subject' => 'Budget approval of Mona', 'requester' => ['id' => '502', 'name' => 'Mona Other'], 'status' => ['name' => 'Open'], 'priority' => ['name' => 'Normal'], 'category' => ['name' => 'Finance'], 'is_service_request' => true, 'approval_status' => ['name' => 'Pending Approval'], 'created_time' => $ms(1), 'description' => 'Needs approval'],
         '300' => ['id' => '300', 'subject' => 'Private request of Mona', 'requester' => ['id' => '502', 'name' => 'Mona Other'], 'status' => ['name' => 'Open'], 'priority' => ['name' => 'Normal'], 'category' => ['name' => 'HR'], 'is_service_request' => false, 'created_time' => $ms(1), 'description' => 'SECRET-SALARY-DATA'],
     ],
+    // project id => project; members, milestones and tasks are read from their own paths
+    'projects' => [
+        '600' => ['id' => '600', 'display_id' => ['display_value' => 'PRJ-600'], 'title' => 'Network <b>upgrade</b> PROJECT-ALI-MEMBER', 'owner' => ['id' => '900', 'name' => 'API Technician'], 'status' => ['name' => 'In Progress'], 'priority' => ['name' => 'High'], 'project_type' => ['name' => 'Infrastructure'], 'percentage_completion' => '40', 'scheduled_start_time' => $ms(20), 'scheduled_end_time' => $ms(-30), 'description' => '<p>Replace the core <script>alert(3)</script>switches</p>',
+            'members' => [
+                ['id' => '1', 'member' => ['id' => '501', 'name' => 'Ali Requester'], 'roles' => [['name' => 'Project Member']]],
+                ['id' => '2', 'member' => ['id' => '900', 'name' => 'API Technician'], 'roles' => [['name' => 'Project Manager']]],
+            ],
+            'milestones' => [['id' => '61', 'title' => 'Design MILESTONE-ONE', 'status' => ['name' => 'Closed'], 'owner' => ['name' => 'API Technician'], 'scheduled_end_time' => $ms(5)]],
+            'tasks' => [['id' => '6001', 'title' => 'Order switches PROJECT-TASK-ONE', 'type' => ['name' => 'Purchase'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open']]],
+        ],
+        '601' => ['id' => '601', 'title' => 'Website refresh PROJECT-ALI-OWNER', 'owner' => ['id' => '501', 'name' => 'Ali Requester'], 'status' => ['name' => 'Completed'], 'percentage_completion' => 100, 'scheduled_end_time' => $ms(3)],
+        '602' => ['id' => '602', 'title' => 'Payroll PROJECT-SECRET-OTHER', 'owner' => ['id' => '502', 'name' => 'Mona Other'], 'status' => ['name' => 'Open'], 'description' => 'SECRET-PROJECT-DATA',
+            'members' => [['id' => '3', 'member' => ['id' => '502', 'name' => 'Mona Other'], 'roles' => [['name' => 'Project Member']]]],
+            'tasks' => [['id' => '6201', 'title' => 'SECRET-PROJECT-TASK']],
+        ],
+    ],
+    // request id => tasks
+    'tasks' => [
+        '100' => [
+            ['id' => '4001', 'title' => 'Replace <i>screen</i> TASK-ONE', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'description' => 'TASK-INTERNAL-DESCRIPTION'],
+            ['id' => '4002', 'title' => 'Test the laptop TASK-TWO', 'type' => ['name' => 'Testing'], 'status' => ['name' => 'Closed']],
+            ['id' => '4003', 'title' => 'DELETED-TASK', 'deleted' => true],
+        ],
+        '300' => [['id' => '4300', 'title' => 'MONA-PRIVATE-TASK', 'status' => ['name' => 'Open']]],
+    ],
     // request id => levels; each level holds its approvals
     'levels' => [
         '200' => [['id' => '20', 'level' => 1, 'name' => 'Level 1', 'is_current' => true, 'status' => ['name' => 'Pending Approval'], 'approvals' => [
@@ -208,6 +233,10 @@ if ($seg[0] === 'requests') {
         $send(['request' => $state['requests'][$id]]);
     }
 
+    if ($sub === 'tasks') {
+        $send(['tasks' => array_values($state['tasks'][$id] ?? [])]);
+    }
+
     if ($sub === 'approval_levels') {
         $levels = $state['levels'][$id] ?? [];
 
@@ -272,6 +301,34 @@ if ($seg[0] === 'requests') {
 
 if ($seg[0] === 'assets') {
     isset($seg[1]) ? (isset($state['assets'][$seg[1]]) ? $send(['asset' => $state['assets'][$seg[1]]]) : $fail(404, 4007, 'Invalid URL')) : $list('assets', $state['assets']);
+}
+
+if ($seg[0] === 'projects') {
+    $id   = $seg[1] ?? null;
+    $part = static fn (array $p): array => array_diff_key($p, ['members' => 1, 'milestones' => 1, 'tasks' => 1]);
+
+    if ($id === null) {
+        $list('projects', array_map($part, $state['projects']));
+    }
+
+    if (!isset($state['projects'][$id])) {
+        $fail(404, 4007, 'Invalid URL');
+    }
+
+    $sub = $seg[2] ?? null;
+
+    if ($sub === null) {
+        $send(['project' => $part($state['projects'][$id])]);
+    }
+
+    $field = ['project_members' => 'members', 'milestones' => 'milestones', 'tasks' => 'tasks'][$sub] ?? null;
+
+    // A project without members answers "not found", as some builds do.
+    if ($field === null || !isset($state['projects'][$id][$field])) {
+        $fail(404, 4007, 'Invalid URL');
+    }
+
+    $send([$sub => $state['projects'][$id][$field]]);
 }
 
 if ($seg[0] === 'announcements') {

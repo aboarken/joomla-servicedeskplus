@@ -46,15 +46,17 @@ final class DisplayController extends BaseController
         'approval'      => 'sdp.approval.view',
         'announcements' => 'sdp.announcement.view',
         'announcement'  => 'sdp.announcement.view',
+        'projects'      => 'sdp.project.view',
+        'project'       => 'sdp.project.view',
     ];
 
     /**
      * Views that may be shown with older results while they refresh: the Dashboard and the lists,
      * which only hold the user's own rows. Pages of one record (a request with its conversation, a
-     * loan, an approval, an announcement) always check ServiceDesk Plus once the cache time has
+     * loan, an approval, an announcement, a project) always check ServiceDesk Plus once the cache time has
      * passed, so a record that is no longer the user's is never shown from an older copy.
      */
-    private const STALE_VIEWS = ['dashboard', 'requests', 'approvals', 'assets', 'announcements'];
+    private const STALE_VIEWS = ['dashboard', 'requests', 'approvals', 'assets', 'announcements', 'projects'];
 
     protected $default_view = 'requests';
 

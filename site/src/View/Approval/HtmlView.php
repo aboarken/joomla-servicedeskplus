@@ -63,7 +63,8 @@ final class HtmlView extends BaseHtmlView
         $wa->getRegistry()->addExtensionRegistryFile('com_servicedeskplus');
         $wa->useStyle('com_servicedeskplus.portal')
             ->useScript('com_servicedeskplus.submit-once')
-            ->useScript('com_servicedeskplus.preview');
+            ->useScript('com_servicedeskplus.preview')
+            ->useScript('com_servicedeskplus.expand');
 
         parent::display($tpl);
     }

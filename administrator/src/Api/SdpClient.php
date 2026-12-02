@@ -240,6 +240,88 @@ final class SdpClient
     }
 
     /**
+     * GET /api/v3/requests/{id}/tasks: the tasks of a request (one page of at most 100).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getRequestTasks(string $requestId): array
+    {
+        $data = $this->get(
+            '/api/v3/requests/' . self::id($requestId) . '/tasks',
+            ['list_info' => ['row_count' => ListInfo::MAX_ROW_COUNT, 'start_index' => 1]]
+        );
+
+        return $this->collection($data, 'tasks');
+    }
+
+    /**
+     * All pages of GET /api/v3/projects (at most $maxItems).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listAllProjects(int $maxItems): array
+    {
+        return $this->listAll('/api/v3/projects', 'projects', new ListInfo(ListInfo::MAX_ROW_COUNT), $maxItems);
+    }
+
+    /**
+     * GET /api/v3/projects/{id}.
+     *
+     * @return array<string, mixed>
+     */
+    public function getProject(string $projectId): array
+    {
+        return $this->entity($this->get('/api/v3/projects/' . self::id($projectId)), 'project');
+    }
+
+    /**
+     * GET /api/v3/projects/{id}/{part} for one project, where part is project_members, milestones
+     * or tasks (one page of at most 100).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getProjectPart(string $projectId, string $part): array
+    {
+        $key = self::projectPart($part);
+
+        return $this->collection($this->get(
+            '/api/v3/projects/' . self::id($projectId) . '/' . $key,
+            ['list_info' => ['row_count' => ListInfo::MAX_ROW_COUNT, 'start_index' => 1]]
+        ), $key);
+    }
+
+    /**
+     * getProjectPart() for several projects at once.
+     *
+     * @param  list<string>  $projectIds
+     *
+     * @return array<string, list<array<string, mixed>>|SdpException>  project id => rows or the error
+     */
+    public function getProjectPartMany(array $projectIds, string $part, int $concurrency = self::DEFAULT_CONCURRENCY): array
+    {
+        $key   = self::projectPart($part);
+        $calls = [];
+
+        foreach ($projectIds as $projectId) {
+            $calls[self::id($projectId)] = [
+                '/api/v3/projects/' . self::id($projectId) . '/' . $key,
+                ['list_info' => ['row_count' => ListInfo::MAX_ROW_COUNT, 'start_index' => 1]],
+            ];
+        }
+
+        return $calls === [] ? [] : $this->collectionsOf($this->getMany($calls, $concurrency), $key);
+    }
+
+    private static function projectPart(string $part): string
+    {
+        if (!\in_array($part, ['project_members', 'milestones', 'tasks'], true)) {
+            throw new \InvalidArgumentException('Unknown project part');
+        }
+
+        return $part;
+    }
+
+    /**
      * getApprovalLevels() for several records at once.
      *
      * @param  list<string>  $entityIds

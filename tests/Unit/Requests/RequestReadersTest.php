@@ -11,6 +11,7 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Api\Transport\TransportRes
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Identity\Identity;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\ConversationReader;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestApprovalsReader;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestTasksReader;
 use SdpPortal\Component\ServiceDeskPlus\Tests\Support\ArrayCache;
 use SdpPortal\Component\ServiceDeskPlus\Tests\Support\FakeTransport;
 use SdpPortal\Component\ServiceDeskPlus\Tests\Support\SdpTestCase;
@@ -71,5 +72,33 @@ final class RequestReadersTest extends SdpTestCase
         self::assertSame(['Manager:Mona', 'Finance:Sami'], array_map(static fn ($r): string => $r->levelName . ':' . $r->approver, $rows));
         self::assertSame('<ok>', $rows[0]->comments);
         self::assertNotContains('/api/v3/requests/100/approval_levels/23/approvals', $this->paths());
+    }
+
+    public function testTasksKeepOnlyIdTitleTypeOwnerAndStatus(): void
+    {
+        $client = $this->client(static function (string $method, string $url): TransportResponse {
+            return match ((string) parse_url($url, PHP_URL_PATH)) {
+                '/api/v3/requests/100/tasks' => FakeTransport::json(['tasks' => [
+                    ['id' => '4001', 'title' => ' Replace screen ', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tom'], 'status' => ['name' => 'Open'], 'description' => 'internal'],
+                    ['id' => '4002', 'display_id' => ['display_value' => 'T-12', 'value' => '12'], 'title' => 'Test', 'task_type' => ['name' => 'Testing'], 'status' => ['name' => 'Closed']],
+                    ['id' => '4003', 'title' => 'Gone', 'deleted' => true],
+                ]]),
+                default => FakeTransport::json(['response_status' => ['status' => 'failed']], 404),
+            };
+        });
+
+        $tasks = (new RequestTasksReader(static fn () => $client, new ArrayCache(), new NullLogger()))->forRequest(Identity::matched(7, '501'), '100');
+
+        self::assertSame([
+            ['id' => '4001', 'title' => 'Replace screen', 'type' => 'Implementation', 'owner' => 'Tom', 'status' => 'Open'],
+            ['id' => 'T-12', 'title' => 'Test', 'type' => 'Testing', 'owner' => '', 'status' => 'Closed'],
+        ], array_map(static fn ($t): array => $t->toArray(), $tasks));
+    }
+
+    public function testARequestWithoutTasksGivesAnEmptyList(): void
+    {
+        $client = $this->client(static fn (): TransportResponse => FakeTransport::json(['response_status' => ['status' => 'failed']], 404));
+
+        self::assertSame([], (new RequestTasksReader(static fn () => $client, new ArrayCache(), new NullLogger()))->forRequest(Identity::matched(7, '501'), '101'));
     }
 }

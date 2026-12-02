@@ -1,0 +1,95 @@
+<?php
+
+/**
+ * @license GNU General Public License version 2 or later
+ */
+
+namespace SdpPortal\Component\ServiceDeskPlus\Tests\Unit\Projects;
+
+use Psr\Log\NullLogger;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Api\Transport\TransportResponse;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Identity\Identity;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Projects\ProjectNotFound;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Projects\ProjectService;
+use SdpPortal\Component\ServiceDeskPlus\Tests\Support\ArrayCache;
+use SdpPortal\Component\ServiceDeskPlus\Tests\Support\FakeTransport;
+use SdpPortal\Component\ServiceDeskPlus\Tests\Support\RecordingAudit;
+use SdpPortal\Component\ServiceDeskPlus\Tests\Support\SdpTestCase;
+
+final class ProjectServiceTest extends SdpTestCase
+{
+    private RecordingAudit $audit;
+
+    private function service(): ProjectService
+    {
+        $client = $this->client(static function (string $method, string $url): TransportResponse {
+            $members = static fn (string ...$ids): TransportResponse => FakeTransport::json(['project_members' => array_map(
+                static fn (string $id): array => ['member' => ['id' => $id, 'name' => 'User ' . $id], 'roles' => [['name' => 'Role of ' . $id]]],
+                $ids
+            )]);
+
+            return match ((string) parse_url($url, PHP_URL_PATH)) {
+                '/api/v3/projects' => FakeTransport::json(['projects' => [
+                    ['id' => '1', 'title' => 'Member', 'owner' => ['id' => '900'], 'status' => ['name' => 'Open'], 'percentage_completion' => '40.4'],
+                    ['id' => '2', 'title' => 'Owner', 'owner' => ['id' => '501'], 'status' => ['name' => 'Completed']],
+                    ['id' => '3', 'title' => 'Other', 'owner' => ['id' => '502']],
+                    ['id' => '4', 'title' => 'Members unreadable', 'owner' => ['id' => '900']],
+                ], 'list_info' => ['has_more_rows' => false]]),
+                '/api/v3/projects/1/project_members' => $members('501', '900'),
+                '/api/v3/projects/2/project_members' => $members('900'),
+                '/api/v3/projects/3/project_members' => $members('502'),
+                '/api/v3/projects/3'                 => FakeTransport::json(['project' => ['id' => '3', 'title' => 'Other', 'owner' => ['id' => '502'], 'description' => 'secret']]),
+                '/api/v3/projects/1'                 => FakeTransport::json(['project' => ['id' => '1', 'title' => 'Member', 'owner' => ['id' => '900', 'name' => 'Tom'], 'description' => '<p>Plan &amp; build</p>']]),
+                '/api/v3/projects/1/milestones'      => FakeTransport::json(['milestones' => [['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Closed']], ['id' => '12', 'deleted' => true]]]),
+                '/api/v3/projects/1/tasks'           => FakeTransport::json(['tasks' => [['id' => '21', 'title' => 'Order', 'type' => ['name' => 'Purchase'], 'status' => ['name' => 'Open']]]]),
+                '/api/v3/projects/4/project_members' => FakeTransport::json(['response_status' => ['status' => 'failed']], 500),
+                default                              => FakeTransport::json(['response_status' => ['status' => 'failed']], 404),
+            };
+        });
+
+        $this->audit = new RecordingAudit();
+
+        return new ProjectService(static fn () => $client, new ArrayCache(), $this->audit, new NullLogger());
+    }
+
+    public function testOnlyProjectsTheUserOwnsOrIsAMemberOfAreListed(): void
+    {
+        $projects = $this->service()->listForUser(Identity::matched(7, '501'));
+
+        self::assertSame(['Member', 'Owner'], array_map(static fn ($p): string => $p->title, $projects));
+        self::assertSame(['Role of 501'], $projects[0]->myRoles);
+        self::assertSame([ProjectService::ROLE_OWNER], $projects[1]->myRoles);
+        self::assertSame(40, $projects[0]->percent);
+        self::assertTrue($projects[1]->isDone());
+    }
+
+    public function testAProjectOfOthersIsNotFoundAndTheAttemptIsAudited(): void
+    {
+        $service = $this->service();
+
+        try {
+            $service->getForUser(Identity::matched(7, '501'), '3');
+            self::fail('Expected ProjectNotFound');
+        } catch (ProjectNotFound) {
+        }
+
+        self::assertSame(['project.view denied project:3'], $this->audit->lines());
+        self::assertNotContains('/api/v3/projects/3/tasks', array_map(static fn (array $c): string => (string) parse_url($c['url'], PHP_URL_PATH), $this->transport->sent));
+    }
+
+    public function testTheProjectPageOfAMemberHasItsPartsAndPlainTextDescription(): void
+    {
+        $detail = $this->service()->getForUser(Identity::matched(7, '501'), '1');
+
+        self::assertSame('Plan & build', $detail->description);
+        self::assertSame(['Design'], array_column($detail->milestones, 'title'));
+        self::assertSame('Purchase', $detail->tasks[0]->type);
+        self::assertSame([['name' => 'User 501', 'roles' => 'Role of 501'], ['name' => 'User 900', 'roles' => 'Role of 900']], $detail->members);
+    }
+
+    public function testAnInvalidIdIsNotFound(): void
+    {
+        $this->expectException(ProjectNotFound::class);
+        $this->service()->getForUser(Identity::matched(7, '501'), '1 OR 1=1');
+    }
+}

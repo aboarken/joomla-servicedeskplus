@@ -34,6 +34,8 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Identity\UserMapRepository
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Log\JoomlaLogger;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\ConversationReader;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestApprovalsReader;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestTasksReader;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Projects\ProjectService;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestService;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Security\DecisionLock;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Security\RateLimiter;
@@ -203,6 +205,25 @@ return new class () implements ServiceProviderInterface {
         $container->share(
             RequestApprovalsReader::class,
             static fn (Container $c): RequestApprovalsReader => new RequestApprovalsReader(
+                $serviceClient($c),
+                $c->get(UserCacheInterface::class),
+                $c->get(JoomlaLogger::class)
+            )
+        );
+
+        $container->share(
+            ProjectService::class,
+            static fn (Container $c): ProjectService => new ProjectService(
+                $serviceClient($c),
+                $c->get(UserCacheInterface::class),
+                $c->get(AuditLogInterface::class),
+                $c->get(JoomlaLogger::class)
+            )
+        );
+
+        $container->share(
+            RequestTasksReader::class,
+            static fn (Container $c): RequestTasksReader => new RequestTasksReader(
                 $serviceClient($c),
                 $c->get(UserCacheInterface::class),
                 $c->get(JoomlaLogger::class)

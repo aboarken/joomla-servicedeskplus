@@ -619,8 +619,8 @@ final class RequestService
 
         if (!self::isOwnedBy($request, $identity->sdpUserId())) {
             $this->audit->record($identity->joomlaUserId, 'request.view', AuditLogInterface::RESULT_DENIED, $requestId, null, 'not_requester');
-            // No older copy of it, its conversation or its approvals stays for this user.
-            foreach (['request:', 'conversation:', 'request_approvals:'] as $prefix) {
+            // No older copy of it, its conversation, its approvals or its tasks stays for this user.
+            foreach (['request:', 'conversation:', 'request_approvals:', 'request_tasks:'] as $prefix) {
                 $this->cache->clear($identity, $prefix . $requestId);
             }
 

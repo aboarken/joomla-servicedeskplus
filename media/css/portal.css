@@ -391,6 +391,65 @@
   font-size: 0.8125rem;
 }
 
+/*
+ * Long texts (data-sdp-expand, see expand.js): the first part, faded out at the bottom, with a
+ * "Show more" button under it. Without JavaScript the class is never set and the whole text shows.
+ */
+.com-servicedeskplus .is-collapsed[data-sdp-expand] {
+  position: relative;
+  max-height: 15rem;
+  overflow: hidden;
+}
+
+.com-servicedeskplus .is-collapsed[data-sdp-expand]::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3.5rem;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(to bottom, transparent, var(--sdp-card-bg));
+}
+
+.com-servicedeskplus .sdp-expand-bar {
+  padding: 0 1.125rem 1rem;
+}
+
+.com-servicedeskplus .sdp-expand-toggle {
+  padding: 0.35rem 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sdp-primary);
+  cursor: pointer;
+  background: var(--sdp-card-bg);
+  border: 1px solid var(--sdp-card-border);
+  border-radius: 0.5rem;
+}
+
+.com-servicedeskplus .sdp-expand-toggle:hover {
+  background: var(--sdp-card-hover);
+}
+
+.com-servicedeskplus .sdp-expand-toggle:focus-visible {
+  outline: 0;
+  box-shadow: var(--sdp-focus);
+}
+
+/* Projects: progress bar next to the percentage. */
+.com-servicedeskplus .sdp-progress {
+  width: 4.5rem;
+  height: 0.5rem;
+  vertical-align: middle;
+  accent-color: var(--sdp-primary);
+}
+
+/* Request page: the tasks table keeps short columns on one line. */
+.com-servicedeskplus .sdp-request-tasks td:first-child {
+  white-space: nowrap;
+}
+
 /* Tables inside panels */
 .com-servicedeskplus .sdp-table-wrap {
   overflow-x: auto;

@@ -24,6 +24,8 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Identity\MappingManager;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Identity\UserMapRepositoryInterface;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\ConversationReader;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestApprovalsReader;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestTasksReader;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Projects\ProjectService;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestService;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Security\DecisionLock;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Security\RateLimiter;
@@ -100,6 +102,16 @@ final class ServiceDeskPlusComponent extends MVCComponent implements RouterServi
     public function getRequestApprovalsReader(): RequestApprovalsReader
     {
         return $this->service(RequestApprovalsReader::class);
+    }
+
+    public function getProjectService(): ProjectService
+    {
+        return $this->service(ProjectService::class);
+    }
+
+    public function getRequestTasksReader(): RequestTasksReader
+    {
+        return $this->service(RequestTasksReader::class);
     }
 
     public function getAssetService(): AssetService
