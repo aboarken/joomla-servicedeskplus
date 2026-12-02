@@ -3,10 +3,16 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
-## [1.40.1] - 2026-12-02
+## [1.41.0] - 2026-12-02
+
+### Added
+- **Project page → statistics cards** under Details: *Progress* (with estimated hours), *Milestones* (with how many are completed), *Tasks* (all tasks of the milestones, with how many are completed), *Overdue tasks* and *Members*.
+- **Milestone page → statistics cards** under Details: *Progress* (with estimated hours), *Tasks*, *Completed tasks*, *Open tasks* and *Overdue tasks*. A task is overdue by ServiceDesk Plus's `overdue` flag, or when it is past its due date (`due_by_time`, else `scheduled_end_time`) and not finished.
 
 ### Changed
-- **Tasks** (request, project and milestone pages) are listed by the task ID shown, smallest first, like milestones.
+- **Project page:** the Tasks section is removed; each milestone's page lists its tasks. The project no longer reads `/api/v3/projects/{id}/tasks`; without a percentage from ServiceDesk Plus, its progress is that of its milestones' tasks.
+- **Tasks** (request and milestone pages) are listed by the task ID shown, smallest first, like milestones.
+- **Project page → Milestones:** the *Start* column is removed so the table fits (the start date is on each milestone's page); titles keep a readable width.
 
 ## [1.40.0] - 2026-12-02
 

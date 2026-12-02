@@ -37,7 +37,7 @@ final class ProjectService
     public const ROLE_OWNER = 'Owner';
 
     /** Bump when Project or ProjectDetail change shape, so older cache entries are ignored. */
-    private const CACHE_VERSION = 'v8';
+    private const CACHE_VERSION = 'v10';
 
     private const FATAL = [SdpException::NETWORK, SdpException::AUTH, SdpException::NOT_CONFIGURED];
 
@@ -181,16 +181,24 @@ final class ProjectService
             }
         }
 
-        $tasks = self::tasksOf($this->part($client, $projectId, 'tasks'));
+        // Tasks are shown on each milestone's page; the project page only uses them for its progress.
+        $tasks = $milestoneTasks !== [] ? array_merge(...array_values($milestoneTasks)) : [];
         $info  = Project::fromSdp($project, $roles);
 
         $detail = new ProjectDetail(
-            // Without a percentage from ServiceDesk Plus, the project's progress is that of its tasks.
+            // Without a percentage from ServiceDesk Plus, the project's progress is that of its milestones' tasks.
             $info->percent === null ? $info->withPercent(self::progressOf($tasks, $info->status, null)) : $info,
             HtmlText::toPlain(SdpFields::string($project, 'description')),
             $memberRows,
             $milestones,
-            $tasks
+            [],
+            [
+                'milestones'     => \count($milestones),
+                'milestonesDone' => \count(array_filter($milestones, static fn (array $m): bool => SdpFields::isFinishedStatus($m['status']))),
+                'tasks'          => \count($tasks),
+                'tasksDone'      => \count(array_filter($tasks, static fn (RequestTask $t): bool => $t->isFinished())),
+                'tasksOverdue'   => \count(array_filter($tasks, static fn (RequestTask $t): bool => $t->overdue)),
+            ]
         );
 
         $this->cache->set($identity, $cacheKey, $detail->toArray());

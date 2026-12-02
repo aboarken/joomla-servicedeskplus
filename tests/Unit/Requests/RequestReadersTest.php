@@ -81,7 +81,7 @@ final class RequestReadersTest extends SdpTestCase
                 '/api/v3/requests/100/tasks' => FakeTransport::json(['tasks' => [
                     // Listed newest first by ServiceDesk Plus; shown by ID, smallest first.
                     ['id' => '4010', 'title' => 'Later'],
-                    ['id' => '4001', 'title' => ' Replace screen ', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tom'], 'status' => ['name' => 'Open'], 'percentage_completion' => 40, 'estimated_effort' => ['display_value' => '1 Days 2 Hrs 0 Mins', 'days' => '1', 'hours' => '2', 'minutes' => '0'], 'description' => 'internal'],
+                    ['id' => '4001', 'title' => ' Replace screen ', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tom'], 'status' => ['name' => 'Open'], 'percentage_completion' => 40, 'due_by_time' => ['value' => '1000000000000'], 'estimated_effort' => ['display_value' => '1 Days 2 Hrs 0 Mins', 'days' => '1', 'hours' => '2', 'minutes' => '0'], 'description' => 'internal'],
                     ['id' => '4002', 'display_id' => ['display_value' => 'T-12', 'value' => '12'], 'title' => 'Test', 'task_type' => ['name' => 'Testing'], 'status' => ['name' => 'Closed'], 'estimated_effort' => ['display_value' => '-', 'days' => '0', 'hours' => '0', 'minutes' => '0']],
                     ['id' => '4003', 'title' => 'Gone', 'deleted' => true],
                 ]]),
@@ -94,9 +94,9 @@ final class RequestReadersTest extends SdpTestCase
         // By the ID shown, smallest first: T-12 is task 12.
         self::assertSame([
             // A closed task without a percentage counts as done.
-            ['id' => 'T-12', 'title' => 'Test', 'type' => 'Testing', 'owner' => '', 'status' => 'Closed', 'percent' => 100, 'estimatedEffort' => null],
-            ['id' => '4001', 'title' => 'Replace screen', 'type' => 'Implementation', 'owner' => 'Tom', 'status' => 'Open', 'percent' => 40, 'estimatedEffort' => '1 Days 2 Hrs 0 Mins'],
-            ['id' => '4010', 'title' => 'Later', 'type' => '', 'owner' => '', 'status' => '', 'percent' => null, 'estimatedEffort' => null],
+            ['id' => 'T-12', 'title' => 'Test', 'type' => 'Testing', 'owner' => '', 'status' => 'Closed', 'percent' => 100, 'estimatedEffort' => null, 'overdue' => false],
+            ['id' => '4001', 'title' => 'Replace screen', 'type' => 'Implementation', 'owner' => 'Tom', 'status' => 'Open', 'percent' => 40, 'estimatedEffort' => '1 Days 2 Hrs 0 Mins', 'overdue' => true],
+            ['id' => '4010', 'title' => 'Later', 'type' => '', 'owner' => '', 'status' => '', 'percent' => null, 'estimatedEffort' => null, 'overdue' => false],
         ], array_map(static fn ($t): array => $t->toArray(), $tasks));
     }
 

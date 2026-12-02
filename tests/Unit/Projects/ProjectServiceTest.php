@@ -105,7 +105,9 @@ final class ProjectServiceTest extends SdpTestCase
         // No percentage from ServiceDesk Plus: the average of its tasks (100 % closed, 50 %).
         self::assertSame(75, $detail->milestones[1]['percent']);
         self::assertSame('11', $detail->milestones[1]['sdpId']);
-        self::assertSame('Purchase', $detail->tasks[0]->type);
+        // Tasks are listed on the milestone pages, not on the project page; they are counted there.
+        self::assertSame([], $detail->tasks);
+        self::assertSame(['milestones' => 3, 'milestonesDone' => 0, 'tasks' => 2, 'tasksDone' => 1, 'tasksOverdue' => 0], $detail->stats);
         self::assertSame([
             ['name' => 'User 501', 'roles' => 'Role of 501', 'department' => 'IT', 'jobTitle' => 'Engineer'],
             ['name' => 'User 900', 'roles' => 'Role of 900', 'department' => '', 'jobTitle' => ''],

@@ -23,13 +23,15 @@ final class ProjectDetail
      * @param  list<array{name: string, roles: string, department: string, jobTitle: string}>  $members
      * @param  list<array{sdpId: string, id: string, title: string, status: string, owner: string, startAt: ?int, endAt: ?int, percent: ?int, taskCount: int}>  $milestones
      * @param  list<RequestTask>  $tasks
+     * @param  array<string, int>  $stats  milestones, milestonesDone, tasks, tasksDone, tasksOverdue
      */
     public function __construct(
         public readonly Project $project,
         public readonly string $description,
         public readonly array $members,
         public readonly array $milestones,
-        public readonly array $tasks
+        public readonly array $tasks,
+        public readonly array $stats = []
     ) {
     }
 
@@ -42,6 +44,7 @@ final class ProjectDetail
             'members'     => $this->members,
             'milestones'  => $this->milestones,
             'tasks'       => array_map(static fn (RequestTask $t): array => $t->toArray(), $this->tasks),
+            'stats'       => $this->stats,
         ];
     }
 
@@ -53,7 +56,8 @@ final class ProjectDetail
             (string) ($a['description'] ?? ''),
             array_values((array) ($a['members'] ?? [])),
             array_values((array) ($a['milestones'] ?? [])),
-            array_map(static fn (array $t): RequestTask => RequestTask::fromArray($t), array_values((array) ($a['tasks'] ?? [])))
+            array_map(static fn (array $t): RequestTask => RequestTask::fromArray($t), array_values((array) ($a['tasks'] ?? []))),
+            array_map('intval', (array) ($a['stats'] ?? []))
         );
     }
 }

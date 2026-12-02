@@ -8,15 +8,11 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Router\Route;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Projects\ProjectService;
 use SdpPortal\Component\ServiceDeskPlus\Site\View\Ui;
 
 /** @var \SdpPortal\Component\ServiceDeskPlus\Site\View\Project\HtmlView $this */
-
-// Layouts from the component, unless the site template overrides them (html/layouts/com_servicedeskplus).
-$layoutOptions = ['component' => 'com_servicedeskplus', 'client' => 0];
 
 $date  = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), Text::_('DATE_FORMAT_LC4')) : '—';
 $text  = fn (string $v): string => $this->escape($v !== '' ? $v : Text::_('COM_SERVICEDESKPLUS_UNASSIGNED'));
@@ -72,6 +68,33 @@ $item  = $this->item;
             </dl>
         </section>
 
+        <?php
+        // Statistics: progress, milestones and their tasks, members.
+        $st    = $item->stats;
+        $n     = static fn (string $k): int => (int) ($st[$k] ?? 0);
+        $cards = [
+            ['COM_SERVICEDESKPLUS_PROJECT_PROGRESS', $project->percent !== null ? $project->percent . '%' : '—', 'blue',
+                $project->estimatedHours !== null ? Text::sprintf('COM_SERVICEDESKPLUS_MILESTONE_STAT_HOURS', $this->escape($project->estimatedHours)) : ''],
+            ['COM_SERVICEDESKPLUS_PROJECT_MILESTONES', (string) $n('milestones'), 'purple', Text::sprintf('COM_SERVICEDESKPLUS_PROJECT_STAT_N_DONE', $n('milestonesDone'))],
+            ['COM_SERVICEDESKPLUS_TASKS', (string) $n('tasks'), 'teal', Text::sprintf('COM_SERVICEDESKPLUS_PROJECT_STAT_N_DONE', $n('tasksDone'))],
+            ['COM_SERVICEDESKPLUS_MILESTONE_STAT_OVERDUE', (string) $n('tasksOverdue'), $n('tasksOverdue') ? 'red' : 'muted', ''],
+            ['COM_SERVICEDESKPLUS_PROJECT_MEMBERS', (string) \count($item->members), 'slate', ''],
+        ];
+        ?>
+        <div class="sdp-tiles sdp-tiles--stats" role="list" aria-label="<?php echo $this->escape(Text::_('COM_SERVICEDESKPLUS_PROJECT_STATS')); ?>">
+            <?php foreach ($cards as [$labelKey, $value, $tone, $sub]) : ?>
+                <div class="sdp-tile sdp-tone-<?php echo $tone; ?>" role="listitem">
+                    <div class="sdp-tile-main">
+                        <span class="sdp-tile-value"><?php echo $this->escape($value); ?></span>
+                        <span class="sdp-tile-label"><?php echo Text::_($labelKey); ?></span>
+                        <?php if ($sub !== '') : ?>
+                            <span class="sdp-tile-sub"><?php echo $sub; ?></span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
         <section class="sdp-panel">
             <div class="sdp-panel-head"><h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_DESCRIPTION'); ?></h2></div>
             <div class="sdp-panel-body sdp-text sdp-prose" data-sdp-expand data-sdp-more="<?php echo $this->escape(Text::_('COM_SERVICEDESKPLUS_SHOW_MORE')); ?>" data-sdp-less="<?php echo $this->escape(Text::_('COM_SERVICEDESKPLUS_SHOW_LESS')); ?>"><?php echo nl2br($this->escape($item->description !== '' ? $item->description : '—')); ?></div>
@@ -99,7 +122,6 @@ $item  = $this->item;
                                 <?php if ($showHours) : ?>
                                     <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_ESTIMATED_HOURS'); ?></th>
                                 <?php endif; ?>
-                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_START'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_END'); ?></th>
                             </tr>
                         </thead>
@@ -120,7 +142,6 @@ $item  = $this->item;
                                 <?php if ($showHours) : ?>
                                     <td><?php echo $plain((string) ($m['hours'] ?? '')); ?></td>
                                 <?php endif; ?>
-                                <td class="sdp-nowrap"><?php echo $date(isset($m['startAt']) ? (int) $m['startAt'] : null); ?></td>
                                 <td class="sdp-nowrap"><?php echo $date(isset($m['endAt']) ? (int) $m['endAt'] : null); ?></td>
                             </tr>
                         <?php endforeach; ?>
@@ -130,7 +151,6 @@ $item  = $this->item;
             <?php endif; ?>
         </section>
 
-        <?php echo (new FileLayout('tasks', null, $layoutOptions))->render(['tasks' => $item->tasks]); ?>
 
         <section class="sdp-panel">
             <div class="sdp-panel-head"><h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_MEMBERS'); ?></h2></div>
