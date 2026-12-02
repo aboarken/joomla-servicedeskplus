@@ -3,6 +3,12 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.36.1] - 2026-12-02
+
+### Changed
+- **Dashboard → My Requests:** the five tiles are laid out three in a row, all the same size: Open, On Hold and Resolved in the first row, Closed and Canceled in the second, instead of two per row with Canceled alone. On a very narrow phone they go back to two per row.
+- **Dashboard:** the circle charts of *Open Requests by Category* and *Open Requests by Age* are larger (190 px instead of 150 px).
+
 ## [1.36.0] - 2026-12-02
 
 ### Added

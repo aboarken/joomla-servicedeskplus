@@ -316,7 +316,7 @@ $tiles = [
                     <?php echo $error($this->requestsError); ?>
                 <?php elseif ($r !== null) : ?>
                     <div class="sdp-panel-body">
-                        <div class="sdp-tiles">
+                        <div class="sdp-tiles<?php echo count($tiles) === 5 ? ' sdp-tiles--five' : ''; ?>">
                             <?php foreach ($tiles as $bucket => [$labelKey, $tone]) :
                                 // Open and on hold: counted from the rows read; resolved, closed and canceled: counted by SDP.
                                 $counted = $r->counted[$bucket] ?? null;
