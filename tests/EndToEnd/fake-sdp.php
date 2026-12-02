@@ -47,7 +47,7 @@ $seed = static fn (): array => [
                     ['id' => '6101', 'title' => 'Draw the plan MILESTONE-TASK-ONE', 'status' => ['name' => 'Closed'], 'associated_entity' => 'milestone'],
                     ['id' => '6102', 'title' => 'Approve the plan MILESTONE-TASK-TWO', 'status' => ['name' => 'Open'], 'percentage_completion' => 50, 'associated_entity' => 'milestone'],
                 ],
-            ]],
+            ], ['id' => '59', 'title' => 'Survey MILESTONE-EARLIER', 'status' => ['name' => 'Closed'], 'project' => ['id' => '600']]],
             'tasks' => [['id' => '6001', 'title' => 'Order switches PROJECT-TASK-ONE', 'type' => ['name' => 'Purchase'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'percentage_completion' => 20]],
         ],
         '601' => ['id' => '601', 'title' => 'Website refresh PROJECT-ALI-OWNER', 'owner' => ['id' => '501', 'name' => 'Ali Requester'], 'status' => ['name' => 'Completed'], 'percentage_completion' => 100, 'scheduled_end_time' => $ms(3)],

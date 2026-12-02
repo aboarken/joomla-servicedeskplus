@@ -37,7 +37,7 @@ final class ProjectService
     public const ROLE_OWNER = 'Owner';
 
     /** Bump when Project or ProjectDetail change shape, so older cache entries are ignored. */
-    private const CACHE_VERSION = 'v5';
+    private const CACHE_VERSION = 'v6';
 
     private const FATAL = [SdpException::NETWORK, SdpException::AUTH, SdpException::NOT_CONFIGURED];
 
@@ -155,16 +155,15 @@ final class ProjectService
                 && (bool) preg_match('/^[1-9][0-9]{0,19}$/', SdpFields::string($row, 'id'))
         ));
 
-        // By ID, smallest first (IDs are digits: shorter is smaller).
-        usort($milestoneRows, static fn (array $a, array $b): int => [\strlen(SdpFields::string($a, 'id')), SdpFields::string($a, 'id')]
-            <=> [\strlen(SdpFields::string($b, 'id')), SdpFields::string($b, 'id')]);
-
         $milestoneTasks = $this->milestoneTasks($client, $projectId, array_map(static fn (array $r): string => SdpFields::string($r, 'id'), $milestoneRows));
         $milestones     = [];
 
         foreach ($milestoneRows as $row) {
             $milestones[] = self::milestoneRow($row, $milestoneTasks[SdpFields::string($row, 'id')] ?? []);
         }
+
+        // By the ID shown on the page (the display ID where there is one), smallest first: 41, 42, 43.
+        usort($milestones, static fn (array $a, array $b): int => self::idOrder($a['id'], $a['sdpId']) <=> self::idOrder($b['id'], $b['sdpId']));
 
         $memberRows = [];
 
@@ -323,6 +322,23 @@ final class ProjectService
             'percent'   => self::progressOf($tasks, $status, SdpFields::percent($row)),
             'taskCount' => \count($tasks),
         ];
+    }
+
+    /**
+     * Sort key for an ID as shown (for example "41" or "MS-41"): its number, compared as a number
+     * (shorter is smaller), then the ServiceDesk Plus ID.
+     *
+     * @return array{int, string, int, string}
+     */
+    private static function idOrder(string $shown, string $sdpId): array
+    {
+        $digits = ltrim((string) preg_replace('/\D+/', '', $shown), '0');
+
+        if ($digits === '') {
+            $digits = $sdpId;
+        }
+
+        return [\strlen($digits), $digits, \strlen($sdpId), $sdpId];
     }
 
     /**

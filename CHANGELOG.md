@@ -3,6 +3,11 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.39.2] - 2026-12-02
+
+### Fixed
+- **Project page → Milestones:** ordered by the ID shown on the page, smallest first (41, 42, 43…). 1.39.1 sorted by ServiceDesk Plus's internal ID, which can run the other way round from the milestone number shown.
+
 ## [1.39.1] - 2026-12-02
 
 ### Changed
