@@ -313,6 +313,38 @@ final class SdpClient
         return $calls === [] ? [] : $this->collectionsOf($this->getMany($calls, $concurrency), $key);
     }
 
+    /**
+     * GET /api/v3/projects/{project_id}/milestones/{milestone_id}.
+     *
+     * @return array<string, mixed>
+     */
+    public function getMilestone(string $projectId, string $milestoneId): array
+    {
+        return $this->entity($this->get('/api/v3/projects/' . self::id($projectId) . '/milestones/' . self::id($milestoneId)), 'milestone');
+    }
+
+    /**
+     * GET /api/v3/projects/{project_id}/milestones/{milestone_id}/tasks for several milestones of
+     * one project at once (one page of at most 100 each).
+     *
+     * @param  list<string>  $milestoneIds
+     *
+     * @return array<string, list<array<string, mixed>>|SdpException>  milestone id => tasks or the error
+     */
+    public function getMilestoneTasksMany(string $projectId, array $milestoneIds, int $concurrency = self::DEFAULT_CONCURRENCY): array
+    {
+        $calls = [];
+
+        foreach ($milestoneIds as $milestoneId) {
+            $calls[self::id($milestoneId)] = [
+                '/api/v3/projects/' . self::id($projectId) . '/milestones/' . self::id($milestoneId) . '/tasks',
+                ['list_info' => ['row_count' => ListInfo::MAX_ROW_COUNT, 'start_index' => 1]],
+            ];
+        }
+
+        return $calls === [] ? [] : $this->collectionsOf($this->getMany($calls, $concurrency), 'tasks');
+    }
+
     private static function projectPart(string $part): string
     {
         if (!\in_array($part, ['members', 'milestones', 'tasks'], true)) {

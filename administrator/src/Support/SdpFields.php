@@ -37,6 +37,25 @@ final class SdpFields
     }
 
     /**
+     * A 0–100 percentage field (number, numeric string or {value}), or null when missing.
+     *
+     * @param array<string, mixed> $entity
+     */
+    public static function percent(array $entity, string $key = 'percentage_completion'): ?int
+    {
+        $value = $entity[$key] ?? null;
+        $value = \is_array($value) ? ($value['value'] ?? null) : $value;
+
+        return is_numeric($value) ? max(0, min(100, (int) round((float) $value))) : null;
+    }
+
+    /** Statuses after which a task or milestone counts as finished (100 %). */
+    public static function isFinishedStatus(string $status): bool
+    {
+        return \in_array(mb_strtolower(trim($status)), ['closed', 'completed', 'resolved', 'done'], true);
+    }
+
+    /**
      * The number ServiceDesk Plus shows for a record: its display ID where the build has one
      * (a plain value or {value, display_value}), otherwise its ID.
      *

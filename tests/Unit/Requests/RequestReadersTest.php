@@ -74,12 +74,12 @@ final class RequestReadersTest extends SdpTestCase
         self::assertNotContains('/api/v3/requests/100/approval_levels/23/approvals', $this->paths());
     }
 
-    public function testTasksKeepOnlyIdTitleTypeOwnerAndStatus(): void
+    public function testTasksKeepOnlyIdTitleTypeOwnerStatusAndProgress(): void
     {
         $client = $this->client(static function (string $method, string $url): TransportResponse {
             return match ((string) parse_url($url, PHP_URL_PATH)) {
                 '/api/v3/requests/100/tasks' => FakeTransport::json(['tasks' => [
-                    ['id' => '4001', 'title' => ' Replace screen ', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tom'], 'status' => ['name' => 'Open'], 'description' => 'internal'],
+                    ['id' => '4001', 'title' => ' Replace screen ', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tom'], 'status' => ['name' => 'Open'], 'percentage_completion' => 40, 'description' => 'internal'],
                     ['id' => '4002', 'display_id' => ['display_value' => 'T-12', 'value' => '12'], 'title' => 'Test', 'task_type' => ['name' => 'Testing'], 'status' => ['name' => 'Closed']],
                     ['id' => '4003', 'title' => 'Gone', 'deleted' => true],
                 ]]),
@@ -90,8 +90,9 @@ final class RequestReadersTest extends SdpTestCase
         $tasks = (new RequestTasksReader(static fn () => $client, new ArrayCache(), new NullLogger()))->forRequest(Identity::matched(7, '501'), '100');
 
         self::assertSame([
-            ['id' => '4001', 'title' => 'Replace screen', 'type' => 'Implementation', 'owner' => 'Tom', 'status' => 'Open'],
-            ['id' => 'T-12', 'title' => 'Test', 'type' => 'Testing', 'owner' => '', 'status' => 'Closed'],
+            ['id' => '4001', 'title' => 'Replace screen', 'type' => 'Implementation', 'owner' => 'Tom', 'status' => 'Open', 'percent' => 40],
+            // A closed task without a percentage counts as done.
+            ['id' => 'T-12', 'title' => 'Test', 'type' => 'Testing', 'owner' => '', 'status' => 'Closed', 'percent' => 100],
         ], array_map(static fn ($t): array => $t->toArray(), $tasks));
     }
 

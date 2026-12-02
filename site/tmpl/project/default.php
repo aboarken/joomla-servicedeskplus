@@ -8,11 +8,15 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Router\Route;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Projects\ProjectService;
 use SdpPortal\Component\ServiceDeskPlus\Site\View\Ui;
 
 /** @var \SdpPortal\Component\ServiceDeskPlus\Site\View\Project\HtmlView $this */
+
+// Layouts from the component, unless the site template overrides them (html/layouts/com_servicedeskplus).
+$layoutOptions = ['component' => 'com_servicedeskplus', 'client' => 0];
 
 $date  = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), Text::_('DATE_FORMAT_LC4')) : '—';
 $text  = fn (string $v): string => $this->escape($v !== '' ? $v : Text::_('COM_SERVICEDESKPLUS_UNASSIGNED'));
@@ -49,9 +53,7 @@ $item  = $this->item;
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_MY_ROLE', $plain(implode(', ', $myRoles)));
                 echo $field('COM_SERVICEDESKPLUS_PRIORITY', $plain($project->priority));
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_TYPE', $plain($project->type));
-                echo $field('COM_SERVICEDESKPLUS_PROJECT_PROGRESS', $project->percent !== null
-                    ? '<progress class="sdp-progress" max="100" value="' . $project->percent . '">' . $project->percent . '%</progress> ' . $project->percent . '%'
-                    : '—');
+                echo $field('COM_SERVICEDESKPLUS_PROJECT_PROGRESS', Ui::progress($project->percent));
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_START', $date($project->startAt));
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_END', $date($project->endAt));
 
@@ -87,17 +89,26 @@ $item  = $this->item;
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_TITLE'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_OWNER'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_STATUS'); ?></th>
+                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_PROGRESS'); ?></th>
+                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASKS'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_START'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_END'); ?></th>
                             </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($item->milestones as $m) : ?>
+                        <?php foreach ($item->milestones as $m) :
+                            $mUrl = ($m['sdpId'] ?? '') !== ''
+                                ? Route::_('index.php?option=com_servicedeskplus&view=milestone&project_id=' . rawurlencode($project->id) . '&id=' . rawurlencode((string) $m['sdpId']))
+                                : '';
+                            $link = static fn (string $html): string => $mUrl !== '' ? '<a href="' . $mUrl . '">' . $html . '</a>' : $html;
+                            ?>
                             <tr>
-                                <td class="sdp-nowrap"><?php echo $plain((string) $m['id']); ?></td>
-                                <td class="sdp-text"><?php echo $plain((string) $m['title']); ?></td>
+                                <td class="sdp-nowrap sdp-id"><?php echo $link($plain((string) $m['id'])); ?></td>
+                                <td class="sdp-text"><?php echo $link($plain((string) $m['title'])); ?></td>
                                 <td><?php echo $text((string) $m['owner']); ?></td>
                                 <td><?php echo Ui::badge((string) $m['status']); ?></td>
+                                <td><?php echo Ui::progress(isset($m['percent']) ? (int) $m['percent'] : null); ?></td>
+                                <td><?php echo (int) ($m['taskCount'] ?? 0); ?></td>
                                 <td class="sdp-nowrap"><?php echo $date(isset($m['startAt']) ? (int) $m['startAt'] : null); ?></td>
                                 <td class="sdp-nowrap"><?php echo $date(isset($m['endAt']) ? (int) $m['endAt'] : null); ?></td>
                             </tr>
@@ -108,43 +119,7 @@ $item  = $this->item;
             <?php endif; ?>
         </section>
 
-        <section class="sdp-panel">
-            <div class="sdp-panel-head">
-                <h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_TASKS'); ?></h2>
-                <?php if ($item->tasks !== []) : ?>
-                    <span class="sdp-panel-count"><?php echo Text::plural('COM_SERVICEDESKPLUS_TASKS_N', \count($item->tasks)); ?></span>
-                <?php endif; ?>
-            </div>
-            <?php if ($item->tasks === []) : ?>
-                <div class="sdp-panel-body sdp-empty"><?php echo Text::_('COM_SERVICEDESKPLUS_NO_TASKS'); ?></div>
-            <?php else : ?>
-                <div class="sdp-table-wrap">
-                    <table class="sdp-table sdp-request-tasks">
-                        <caption class="visually-hidden"><?php echo Text::_('COM_SERVICEDESKPLUS_TASKS'); ?></caption>
-                        <thead>
-                            <tr>
-                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_ID'); ?></th>
-                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_TITLE'); ?></th>
-                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_TYPE'); ?></th>
-                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_OWNER'); ?></th>
-                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_STATUS'); ?></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        <?php foreach ($item->tasks as $task) : ?>
-                            <tr>
-                                <td><?php echo $plain($task->id); ?></td>
-                                <td class="sdp-text"><?php echo $plain($task->title); ?></td>
-                                <td><?php echo $plain($task->type); ?></td>
-                                <td><?php echo $text($task->owner); ?></td>
-                                <td><?php echo Ui::badge($task->status); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            <?php endif; ?>
-        </section>
+        <?php echo (new FileLayout('tasks', null, $layoutOptions))->render(['tasks' => $item->tasks]); ?>
 
         <section class="sdp-panel">
             <div class="sdp-panel-head"><h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_MEMBERS'); ?></h2></div>

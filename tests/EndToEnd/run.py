@@ -246,6 +246,17 @@ def main():
     check('site: the project page shows details, description, milestones, tasks and members', status == 200 and not php_problems(html)
           and all(t in html for t in ['PRJ-600', 'Infrastructure', 'MILESTONE-ONE', 'PROJECT-TASK-ONE', 'Purchase', 'Project Manager', 'value="40"'])
           and '<script>alert(3)</script>' not in html and 'data-sdp-expand' in html, php_problems(html) or status)
+    check('site: milestones link to their page and show progress from their tasks; tasks show progress',
+          'view=milestone&amp;project_id=600&amp;id=61' in html and '<progress class="sdp-progress" max="100" value="75">' in html
+          and '<progress class="sdp-progress" max="100" value="20">' in html)
+    status, html, _, _ = ali.request('/' + OPTION + '&view=milestone&project_id=600&id=61')
+    check('site: the milestone page shows its details, description, tasks and progress', status == 200 and not php_problems(html)
+          and all(t in html for t in ['Milestone #61', 'MILESTONE-TASK-ONE', 'MILESTONE-TASK-TWO', 'value="75"', 'value="50"', 'value="100"', 'Low'])
+          and '<script>alert(4)</script>' not in html and 'view=project&amp;id=600' in html, php_problems(html) or status)
+    status, html, _, _ = ali.request('/' + OPTION + '&view=milestone&project_id=602&id=62')
+    check('site: a milestone of another user\'s project is a 404 (no IDOR)', status == 404 and 'SECRET-MILESTONE' not in html, status)
+    status, html, _, _ = ali.request('/' + OPTION + '&view=milestone&project_id=601&id=62')
+    check('site: a milestone opened through another (own) project is a 404', status == 404 and 'SECRET-MILESTONE' not in html, status)
     status, html, _, _ = ali.request('/' + OPTION + '&view=project&id=602')
     check('site: a project the user is not a member of is a 404 (no IDOR)', status == 404 and 'SECRET-PROJECT' not in html, status)
     status, html, _, _ = plain.request('/' + OPTION + '&view=projects')

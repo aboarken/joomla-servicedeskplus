@@ -42,13 +42,19 @@ $seed = static fn (): array => [
                 ['id' => '1', 'is_active' => true, 'user' => ['id' => '501', 'name' => 'Ali Requester'], 'role' => ['name' => 'Project Member']],
                 ['id' => '2', 'is_active' => true, 'user' => ['id' => '900', 'name' => 'API Technician'], 'role' => ['name' => 'Project Manager']],
             ],
-            'milestones' => [['id' => '61', 'title' => 'Design MILESTONE-ONE', 'status' => ['name' => 'Closed'], 'owner' => ['name' => 'API Technician'], 'scheduled_end_time' => $ms(5)]],
-            'tasks' => [['id' => '6001', 'title' => 'Order switches PROJECT-TASK-ONE', 'type' => ['name' => 'Purchase'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open']]],
+            'milestones' => [['id' => '61', 'title' => 'Design MILESTONE-ONE', 'status' => ['name' => 'Open'], 'owner' => ['name' => 'API Technician'], 'scheduled_end_time' => $ms(5), 'project' => ['id' => '600'], 'priority' => ['name' => 'Low'], 'description' => '<p>Plan the <script>alert(4)</script>network</p>',
+                'tasks' => [
+                    ['id' => '6101', 'title' => 'Draw the plan MILESTONE-TASK-ONE', 'status' => ['name' => 'Closed'], 'associated_entity' => 'milestone'],
+                    ['id' => '6102', 'title' => 'Approve the plan MILESTONE-TASK-TWO', 'status' => ['name' => 'Open'], 'percentage_completion' => 50, 'associated_entity' => 'milestone'],
+                ],
+            ]],
+            'tasks' => [['id' => '6001', 'title' => 'Order switches PROJECT-TASK-ONE', 'type' => ['name' => 'Purchase'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'percentage_completion' => 20]],
         ],
         '601' => ['id' => '601', 'title' => 'Website refresh PROJECT-ALI-OWNER', 'owner' => ['id' => '501', 'name' => 'Ali Requester'], 'status' => ['name' => 'Completed'], 'percentage_completion' => 100, 'scheduled_end_time' => $ms(3)],
         '602' => ['id' => '602', 'title' => 'Payroll PROJECT-SECRET-OTHER', 'owner' => ['id' => '502', 'name' => 'Mona Other'], 'status' => ['name' => 'Open'], 'description' => 'SECRET-PROJECT-DATA',
             'members' => [['id' => '3', 'is_active' => true, 'user' => ['id' => '502', 'name' => 'Mona Other'], 'role' => ['name' => 'Project Member']]],
             'tasks' => [['id' => '6201', 'title' => 'SECRET-PROJECT-TASK']],
+            'milestones' => [['id' => '62', 'title' => 'SECRET-MILESTONE', 'project' => ['id' => '602'], 'tasks' => [['id' => '6202', 'title' => 'SECRET-MILESTONE-TASK']]]],
         ],
     ],
     // request id => tasks
@@ -319,6 +325,26 @@ if ($seg[0] === 'projects') {
 
     if ($sub === null) {
         $send(['project' => $part($state['projects'][$id])]);
+    }
+
+    if ($sub === 'milestones' && isset($seg[3])) {
+        foreach ($state['projects'][$id]['milestones'] ?? [] as $milestone) {
+            if ($milestone['id'] !== $seg[3]) {
+                continue;
+            }
+
+            if (($seg[4] ?? null) === 'tasks') {
+                $send(['tasks' => $milestone['tasks'] ?? []]);
+            }
+
+            $send(['milestone' => array_diff_key($milestone, ['tasks' => 1])]);
+        }
+
+        $fail(404, 4007, 'Invalid URL');
+    }
+
+    if ($sub === 'milestones') {
+        $send(['milestones' => array_map(static fn (array $m): array => array_diff_key($m, ['tasks' => 1]), $state['projects'][$id]['milestones'] ?? [])]);
     }
 
     $field = ['members' => 'members', 'milestones' => 'milestones', 'tasks' => 'tasks'][$sub] ?? null;

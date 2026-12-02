@@ -48,7 +48,7 @@ final class RequestTasksReader
     public function forRequest(Identity $identity, string $requestId): array
     {
         $requestId = SdpClient::id($requestId);
-        $cacheKey  = 'request_tasks:' . $requestId;
+        $cacheKey  = 'request_tasks:v2:' . $requestId;
         $cached    = $this->cache->get($identity, $cacheKey);
 
         if ($cached !== null) {

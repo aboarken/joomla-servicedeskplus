@@ -48,7 +48,7 @@ By integrating Joomla with ServiceDesk Plus, organizations can offer a unified p
 - Access relevant IT service information.
 
 - A request's page shows its **description** with its first part only when it is long, and a **Show more** button for the rest (*Show less* hides it again); without JavaScript the whole text is shown.
-- Under the description, **Tasks** lists the request's tasks from ServiceDesk Plus (`/api/v3/requests/{id}/tasks`): task ID, title, type, owner and status. Task descriptions are never read into the portal.
+- Under the description, **Tasks** lists the request's tasks from ServiceDesk Plus (`/api/v3/requests/{id}/tasks`): task ID, title, type, owner, status and progress. Task descriptions are never read into the portal.
 
 ### Approvals
 - View pending approvals for **requests, changes, releases and purchase orders** in one list (ServiceDesk Plus has no approvals for problems), and the decisions made through the portal. The list works like My Requests: search, *Show* (waiting for my approval, approved by me, rejected by me, all my decisions), type, sort and pages.
@@ -68,7 +68,8 @@ ServiceDesk Plus only accepts an approval decision from the assigned approver, w
 ### Projects
 - The **My Projects** menu item lists the ServiceDesk Plus projects the user **owns or is a member of**, with ID, title, status, owner, the user's role, progress and end date. Search (ID, title, owner, type or status), *Status* (active by default, all, completed) with a card per choice, sort (newest first by ID by default, end date, start date, title) and pages of 25.
 - Access follows ServiceDesk Plus: a project is shown only when the user's ServiceDesk Plus account is its owner or is listed in its members (`/api/v3/projects/{id}/members`), with the roles ServiceDesk Plus gives them. Every project page checks this again; any other project is "not found", and the attempt is recorded in the audit table.
-- A project's page shows its details (status, owner, my role, priority, project type, progress, start and end), the description (with *Show more*), milestones, tasks (ID, title, type, owner, status) and members with their roles.
+- A project's page shows its details (status, owner, my role, priority, project type, progress, start and end), the description (with *Show more*), milestones (with progress and number of tasks), tasks (ID, title, type, owner, status, progress) and members with their roles.
+- Each milestone opens its own page: details, progress, description and the milestone's tasks. ServiceDesk Plus gives no percentage for milestones, so a milestone's progress is the average of its tasks' progress (a closed task counts as 100 %).
 - Read-only: changes are made in ServiceDesk Plus. Users need the **View own projects** permission; it is not granted by default. The newest 200 projects are checked.
 - The API technician's role needs permission to view projects, their members, milestones and tasks.
 

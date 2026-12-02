@@ -65,6 +65,11 @@ final class Router extends RouterView
         $project->setKey('id')->setParent($projects);
         $this->registerView($project);
 
+        // A milestone lives in its project: project_id is the parent's key.
+        $milestone = new RouterViewConfiguration('milestone');
+        $milestone->setKey('id')->setParent($project, 'project_id');
+        $this->registerView($milestone);
+
         parent::__construct($app, $menu);
 
         $this->attachRule(new MenuRules($this));
@@ -109,6 +114,19 @@ final class Router extends RouterView
     }
 
     public function getProjectId($segment, $query): string|false
+    {
+        return $this->getRequestId($segment, $query);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getMilestoneSegment($id, $query): array
+    {
+        return $this->getRequestSegment($id, $query);
+    }
+
+    public function getMilestoneId($segment, $query): string|false
     {
         return $this->getRequestId($segment, $query);
     }

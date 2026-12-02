@@ -112,7 +112,7 @@ $sorts = [
                                 <td><?php echo Ui::badge($item->status); ?></td>
                                 <td><?php echo $text($item->owner); ?></td>
                                 <td><?php echo $roles($item->myRoles); ?></td>
-                                <td class="sdp-nowrap"><?php if ($item->percent !== null) : ?><progress class="sdp-progress" max="100" value="<?php echo $item->percent; ?>"><?php echo $item->percent; ?>%</progress> <?php echo $item->percent; ?>%<?php else : ?>—<?php endif; ?></td>
+                                <td><?php echo Ui::progress($item->percent); ?></td>
                                 <td class="sdp-nowrap"><?php echo $date($item->endAt); ?></td>
                             </tr>
                         <?php endforeach; ?>
