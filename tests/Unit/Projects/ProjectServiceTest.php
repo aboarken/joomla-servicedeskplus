@@ -24,7 +24,7 @@ final class ProjectServiceTest extends SdpTestCase
     {
         $client = $this->client(static function (string $method, string $url): TransportResponse {
             $members = static fn (string ...$ids): TransportResponse => FakeTransport::json(['members' => array_map(
-                static fn (string $id): array => ['id' => '30' . $id, 'is_active' => true, 'user' => ['id' => $id, 'name' => 'User ' . $id], 'role' => ['name' => 'Role of ' . $id]],
+                static fn (string $id): array => ['id' => '30' . $id, 'is_active' => true, 'user' => ['id' => $id, 'name' => 'User ' . $id, 'department' => $id === '501' ? ['name' => 'IT'] : null, 'jobtitle' => $id === '501' ? 'Engineer' : null], 'role' => ['name' => 'Role of ' . $id]],
                 $ids
             )]);
             $inactive = FakeTransport::json(['members' => [['is_active' => false, 'user' => ['id' => '501', 'name' => 'User 501'], 'role' => ['name' => 'Gone']]]]);
@@ -97,7 +97,10 @@ final class ProjectServiceTest extends SdpTestCase
         self::assertSame(75, $detail->milestones[0]['percent']);
         self::assertSame('11', $detail->milestones[0]['sdpId']);
         self::assertSame('Purchase', $detail->tasks[0]->type);
-        self::assertSame([['name' => 'User 501', 'roles' => 'Role of 501'], ['name' => 'User 900', 'roles' => 'Role of 900']], $detail->members);
+        self::assertSame([
+            ['name' => 'User 501', 'roles' => 'Role of 501', 'department' => 'IT', 'jobTitle' => 'Engineer'],
+            ['name' => 'User 900', 'roles' => 'Role of 900', 'department' => '', 'jobTitle' => ''],
+        ], $detail->members);
     }
 
     public function testAnInvalidIdIsNotFound(): void

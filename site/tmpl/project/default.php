@@ -132,6 +132,8 @@ $item  = $this->item;
                         <thead>
                             <tr>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_MEMBER'); ?></th>
+                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_MEMBER_DEPARTMENT'); ?></th>
+                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_MEMBER_JOB_TITLE'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_ROLES'); ?></th>
                             </tr>
                         </thead>
@@ -139,6 +141,8 @@ $item  = $this->item;
                         <?php foreach ($item->members as $member) : ?>
                             <tr>
                                 <td><?php echo $plain((string) $member['name']); ?></td>
+                                <td><?php echo $plain((string) ($member['department'] ?? '')); ?></td>
+                                <td><?php echo $plain((string) ($member['jobTitle'] ?? '')); ?></td>
                                 <td><?php echo $plain((string) $member['roles']); ?></td>
                             </tr>
                         <?php endforeach; ?>

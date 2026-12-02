@@ -37,7 +37,7 @@ final class ProjectService
     public const ROLE_OWNER = 'Owner';
 
     /** Bump when Project or ProjectDetail change shape, so older cache entries are ignored. */
-    private const CACHE_VERSION = 'v3';
+    private const CACHE_VERSION = 'v4';
 
     private const FATAL = [SdpException::NETWORK, SdpException::AUTH, SdpException::NOT_CONFIGURED];
 
@@ -167,7 +167,13 @@ final class ProjectService
             $member = $this->memberOf($row);
 
             if ($member !== null && SdpFields::name($member, 'name') !== '') {
-                $memberRows[] = ['name' => SdpFields::name($member, 'name'), 'roles' => implode(', ', self::roleNames($row))];
+                $memberRows[] = [
+                    'name'       => SdpFields::name($member, 'name'),
+                    'roles'      => implode(', ', self::roleNames($row)),
+                    // The member's user record carries "department" ({name}) and "jobtitle".
+                    'department' => SdpFields::name($member, 'department'),
+                    'jobTitle'   => trim(SdpFields::string($member, 'jobtitle') !== '' ? SdpFields::string($member, 'jobtitle') : SdpFields::string($member, 'job_title')),
+                ];
             }
         }
 

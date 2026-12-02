@@ -39,8 +39,8 @@ $seed = static fn (): array => [
     'projects' => [
         '600' => ['id' => '600', 'display_id' => ['display_value' => 'PRJ-600'], 'title' => 'Network <b>upgrade</b> PROJECT-ALI-MEMBER', 'owner' => ['id' => '900', 'name' => 'API Technician'], 'status' => ['name' => 'In Progress'], 'priority' => ['name' => 'High'], 'type' => ['name' => 'Infrastructure'], 'percentage_completion' => '40', 'scheduled_start_time' => $ms(20), 'scheduled_end_time' => $ms(-30), 'description' => '<p>Replace the core <script>alert(3)</script>switches</p>',
             'members' => [
-                ['id' => '1', 'is_active' => true, 'user' => ['id' => '501', 'name' => 'Ali Requester'], 'role' => ['name' => 'Project Member']],
-                ['id' => '2', 'is_active' => true, 'user' => ['id' => '900', 'name' => 'API Technician'], 'role' => ['name' => 'Project Manager']],
+                ['id' => '1', 'is_active' => true, 'user' => ['id' => '501', 'name' => 'Ali Requester', 'department' => ['id' => '7', 'name' => 'IT <Services>'], 'jobtitle' => 'Network Engineer'], 'role' => ['name' => 'Project Member']],
+                ['id' => '2', 'is_active' => true, 'user' => ['id' => '900', 'name' => 'API Technician', 'department' => null, 'jobtitle' => null], 'role' => ['name' => 'Project Manager']],
             ],
             'milestones' => [['id' => '61', 'title' => 'Design MILESTONE-ONE', 'status' => ['name' => 'Open'], 'owner' => ['name' => 'API Technician'], 'scheduled_end_time' => $ms(5), 'project' => ['id' => '600'], 'priority' => ['name' => 'Low'], 'description' => '<p>Plan the <script>alert(4)</script>network</p>',
                 'tasks' => [

@@ -10,6 +10,7 @@ Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic
 - **Progress of milestones:** the project page's Milestones table has *Progress* and *Tasks* columns. ServiceDesk Plus gives no percentage for a milestone, so its progress is the average of its tasks' progress (a closed task counts as 100 %); a milestone without tasks is 100 % when closed.
 - **Progress of tasks:** every Tasks table (request, project and milestone pages) has a *Progress* column, from the task's `percentage_completion` (a closed task without one counts as 100 %).
 - A project without a percentage from ServiceDesk Plus shows the average progress of its tasks.
+- **Project page → Members:** *Department* and *Job title* columns, from each member's ServiceDesk Plus user.
 
  - 2026-12-02
 
