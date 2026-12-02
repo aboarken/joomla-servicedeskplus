@@ -6,7 +6,7 @@ Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic
 ## [1.36.1] - 2026-12-02
 
 ### Changed
-- **Dashboard → My Requests:** the five tiles are laid out three in the first row (Open, On Hold, Resolved) and two in the second (Closed, Canceled), instead of two per row with Canceled alone. On a very narrow phone they go back to two per row.
+- **Dashboard → My Requests:** the five tiles are laid out three in a row, all the same size: Open, On Hold and Resolved in the first row, Closed and Canceled in the second, instead of two per row with Canceled alone. On a very narrow phone they go back to two per row.
 
 ## [1.36.0] - 2026-12-02
 
