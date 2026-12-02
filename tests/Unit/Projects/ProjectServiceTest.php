@@ -23,10 +23,11 @@ final class ProjectServiceTest extends SdpTestCase
     private function service(): ProjectService
     {
         $client = $this->client(static function (string $method, string $url): TransportResponse {
-            $members = static fn (string ...$ids): TransportResponse => FakeTransport::json(['project_members' => array_map(
-                static fn (string $id): array => ['member' => ['id' => $id, 'name' => 'User ' . $id], 'roles' => [['name' => 'Role of ' . $id]]],
+            $members = static fn (string ...$ids): TransportResponse => FakeTransport::json(['members' => array_map(
+                static fn (string $id): array => ['id' => '30' . $id, 'is_active' => true, 'user' => ['id' => $id, 'name' => 'User ' . $id], 'role' => ['name' => 'Role of ' . $id]],
                 $ids
             )]);
+            $inactive = FakeTransport::json(['members' => [['is_active' => false, 'user' => ['id' => '501', 'name' => 'User 501'], 'role' => ['name' => 'Gone']]]]);
 
             return match ((string) parse_url($url, PHP_URL_PATH)) {
                 '/api/v3/projects' => FakeTransport::json(['projects' => [
@@ -34,15 +35,17 @@ final class ProjectServiceTest extends SdpTestCase
                     ['id' => '2', 'title' => 'Owner', 'owner' => ['id' => '501'], 'status' => ['name' => 'Completed']],
                     ['id' => '3', 'title' => 'Other', 'owner' => ['id' => '502']],
                     ['id' => '4', 'title' => 'Members unreadable', 'owner' => ['id' => '900']],
+                    ['id' => '5', 'title' => 'Inactive member', 'owner' => ['id' => '900']],
                 ], 'list_info' => ['has_more_rows' => false]]),
-                '/api/v3/projects/1/project_members' => $members('501', '900'),
-                '/api/v3/projects/2/project_members' => $members('900'),
-                '/api/v3/projects/3/project_members' => $members('502'),
+                '/api/v3/projects/1/members' => $members('501', '900'),
+                '/api/v3/projects/2/members' => $members('900'),
+                '/api/v3/projects/3/members' => $members('502'),
                 '/api/v3/projects/3'                 => FakeTransport::json(['project' => ['id' => '3', 'title' => 'Other', 'owner' => ['id' => '502'], 'description' => 'secret']]),
-                '/api/v3/projects/1'                 => FakeTransport::json(['project' => ['id' => '1', 'title' => 'Member', 'owner' => ['id' => '900', 'name' => 'Tom'], 'description' => '<p>Plan &amp; build</p>']]),
+                '/api/v3/projects/1'                 => FakeTransport::json(['project' => ['id' => '1', 'title' => 'Member', 'owner' => ['id' => '900', 'name' => 'Tom'], 'type' => ['name' => 'Maintenance'], 'description' => '<p>Plan &amp; build</p>']]),
                 '/api/v3/projects/1/milestones'      => FakeTransport::json(['milestones' => [['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Closed']], ['id' => '12', 'deleted' => true]]]),
                 '/api/v3/projects/1/tasks'           => FakeTransport::json(['tasks' => [['id' => '21', 'title' => 'Order', 'type' => ['name' => 'Purchase'], 'status' => ['name' => 'Open']]]]),
-                '/api/v3/projects/4/project_members' => FakeTransport::json(['response_status' => ['status' => 'failed']], 500),
+                '/api/v3/projects/5/members'         => $inactive,
+                '/api/v3/projects/4/members' => FakeTransport::json(['response_status' => ['status' => 'failed']], 500),
                 default                              => FakeTransport::json(['response_status' => ['status' => 'failed']], 404),
             };
         });
@@ -82,6 +85,7 @@ final class ProjectServiceTest extends SdpTestCase
         $detail = $this->service()->getForUser(Identity::matched(7, '501'), '1');
 
         self::assertSame('Plan & build', $detail->description);
+        self::assertSame('Maintenance', $detail->project->type);
         self::assertSame(['Design'], array_column($detail->milestones, 'title'));
         self::assertSame('Purchase', $detail->tasks[0]->type);
         self::assertSame([['name' => 'User 501', 'roles' => 'Role of 501'], ['name' => 'User 900', 'roles' => 'Role of 900']], $detail->members);

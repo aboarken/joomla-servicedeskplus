@@ -66,8 +66,8 @@ ServiceDesk Plus only accepts an approval decision from the assigned approver, w
 - Each time the list is loaded, a line in `administrator/logs/com_servicedeskplus.php` tells how many announcements were read, shown and hidden (and why).
 
 ### Projects
-- The **My Projects** menu item lists the ServiceDesk Plus projects the user **owns or is a member of**, with ID, title, status, owner, the user's role, progress and end date. Search (ID, title, owner, type or status), *Status* (all, active, completed) with a card per choice, sort (end date, start date, title) and pages of 25.
-- Access follows ServiceDesk Plus: a project is shown only when the user's ServiceDesk Plus account is its owner or is listed in its members (`/api/v3/projects/{id}/project_members`), with the roles ServiceDesk Plus gives them. Every project page checks this again; any other project is "not found", and the attempt is recorded in the audit table.
+- The **My Projects** menu item lists the ServiceDesk Plus projects the user **owns or is a member of**, with ID, title, status, owner, the user's role, progress and end date. Search (ID, title, owner, type or status), *Status* (active by default, all, completed) with a card per choice, sort (newest first by ID by default, end date, start date, title) and pages of 25.
+- Access follows ServiceDesk Plus: a project is shown only when the user's ServiceDesk Plus account is its owner or is listed in its members (`/api/v3/projects/{id}/members`), with the roles ServiceDesk Plus gives them. Every project page checks this again; any other project is "not found", and the attempt is recorded in the audit table.
 - A project's page shows its details (status, owner, my role, priority, project type, progress, start and end), the description (with *Show more*), milestones, tasks (ID, title, type, owner, status) and members with their roles.
 - Read-only: changes are made in ServiceDesk Plus. Users need the **View own projects** permission; it is not granted by default. The newest 200 projects are checked.
 - The API technician's role needs permission to view projects, their members, milestones and tasks.
