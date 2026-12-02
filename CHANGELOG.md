@@ -3,6 +3,11 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.40.1] - 2026-12-02
+
+### Changed
+- **Tasks** (request, project and milestone pages) are listed by the task ID shown, smallest first, like milestones.
+
 ## [1.40.0] - 2026-12-02
 
 ### Added

@@ -79,6 +79,8 @@ final class RequestReadersTest extends SdpTestCase
         $client = $this->client(static function (string $method, string $url): TransportResponse {
             return match ((string) parse_url($url, PHP_URL_PATH)) {
                 '/api/v3/requests/100/tasks' => FakeTransport::json(['tasks' => [
+                    // Listed newest first by ServiceDesk Plus; shown by ID, smallest first.
+                    ['id' => '4010', 'title' => 'Later'],
                     ['id' => '4001', 'title' => ' Replace screen ', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tom'], 'status' => ['name' => 'Open'], 'percentage_completion' => 40, 'estimated_effort' => ['display_value' => '1 Days 2 Hrs 0 Mins', 'days' => '1', 'hours' => '2', 'minutes' => '0'], 'description' => 'internal'],
                     ['id' => '4002', 'display_id' => ['display_value' => 'T-12', 'value' => '12'], 'title' => 'Test', 'task_type' => ['name' => 'Testing'], 'status' => ['name' => 'Closed'], 'estimated_effort' => ['display_value' => '-', 'days' => '0', 'hours' => '0', 'minutes' => '0']],
                     ['id' => '4003', 'title' => 'Gone', 'deleted' => true],
@@ -89,10 +91,12 @@ final class RequestReadersTest extends SdpTestCase
 
         $tasks = (new RequestTasksReader(static fn () => $client, new ArrayCache(), new NullLogger()))->forRequest(Identity::matched(7, '501'), '100');
 
+        // By the ID shown, smallest first: T-12 is task 12.
         self::assertSame([
-            ['id' => '4001', 'title' => 'Replace screen', 'type' => 'Implementation', 'owner' => 'Tom', 'status' => 'Open', 'percent' => 40, 'estimatedEffort' => '1 Days 2 Hrs 0 Mins'],
             // A closed task without a percentage counts as done.
             ['id' => 'T-12', 'title' => 'Test', 'type' => 'Testing', 'owner' => '', 'status' => 'Closed', 'percent' => 100, 'estimatedEffort' => null],
+            ['id' => '4001', 'title' => 'Replace screen', 'type' => 'Implementation', 'owner' => 'Tom', 'status' => 'Open', 'percent' => 40, 'estimatedEffort' => '1 Days 2 Hrs 0 Mins'],
+            ['id' => '4010', 'title' => 'Later', 'type' => '', 'owner' => '', 'status' => '', 'percent' => null, 'estimatedEffort' => null],
         ], array_map(static fn ($t): array => $t->toArray(), $tasks));
     }
 

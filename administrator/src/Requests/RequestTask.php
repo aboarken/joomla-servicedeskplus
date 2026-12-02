@@ -18,6 +18,21 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Support\SdpFields;
 final class RequestTask
 {
     /**
+     * The tasks of a GET .../tasks answer, without deleted ones, by the ID shown, smallest first.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     *
+     * @return list<self>
+     */
+    public static function listFromSdp(array $rows): array
+    {
+        $tasks = array_values(array_filter(array_map(static fn (array $row): ?self => self::fromSdp($row), $rows)));
+        usort($tasks, static fn (self $a, self $b): int => SdpFields::idOrder($a->id) <=> SdpFields::idOrder($b->id));
+
+        return $tasks;
+    }
+
+    /**
      * A task row of GET .../tasks; null for a deleted task. Only these seven fields are kept.
      *
      * @param array<string, mixed> $row

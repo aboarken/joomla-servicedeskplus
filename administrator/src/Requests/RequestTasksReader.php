@@ -39,7 +39,7 @@ final class RequestTasksReader
     }
 
     /**
-     * In the order ServiceDesk Plus lists them (at most one page of 100).
+     * By the task ID shown, smallest first (at most one page of 100).
      *
      * @return list<RequestTask>
      *
@@ -48,7 +48,7 @@ final class RequestTasksReader
     public function forRequest(Identity $identity, string $requestId): array
     {
         $requestId = SdpClient::id($requestId);
-        $cacheKey  = 'request_tasks:v3:' . $requestId;
+        $cacheKey  = 'request_tasks:v4:' . $requestId;
         $cached    = $this->cache->get($identity, $cacheKey);
 
         if ($cached !== null) {
@@ -70,7 +70,7 @@ final class RequestTasksReader
             return [];
         }
 
-        $tasks = array_values(array_filter(array_map(static fn (array $row): ?RequestTask => RequestTask::fromSdp($row), $rows)));
+        $tasks = RequestTask::listFromSdp($rows);
 
         $this->cache->set($identity, $cacheKey, array_map(static fn (RequestTask $t) => $t->toArray(), $tasks));
 

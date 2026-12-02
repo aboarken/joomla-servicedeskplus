@@ -52,8 +52,8 @@ final class ProjectServiceTest extends SdpTestCase
                 '/api/v3/projects/1/milestones/11'   => FakeTransport::json(['milestone' => ['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Open'], 'project' => ['id' => '1'], 'description' => 'Draw it']]),
                 '/api/v3/projects/3/milestones/31'   => FakeTransport::json(['milestone' => ['id' => '31', 'title' => 'Secret', 'project' => ['id' => '3']]]),
                 '/api/v3/projects/1/milestones/11/tasks' => FakeTransport::json(['tasks' => [
-                    ['id' => '111', 'title' => 'Sketch', 'status' => ['name' => 'Closed']],
                     ['id' => '112', 'title' => 'Review', 'status' => ['name' => 'Open'], 'percentage_completion' => '50'],
+                    ['id' => '111', 'title' => 'Sketch', 'status' => ['name' => 'Closed']],
                 ]]),
                 '/api/v3/projects/1/tasks'           => FakeTransport::json(['tasks' => [['id' => '21', 'title' => 'Order', 'type' => ['name' => 'Purchase'], 'status' => ['name' => 'Open']]]]),
                 '/api/v3/projects/5/members'         => $inactive,

@@ -37,7 +37,7 @@ final class ProjectService
     public const ROLE_OWNER = 'Owner';
 
     /** Bump when Project or ProjectDetail change shape, so older cache entries are ignored. */
-    private const CACHE_VERSION = 'v7';
+    private const CACHE_VERSION = 'v8';
 
     private const FATAL = [SdpException::NETWORK, SdpException::AUTH, SdpException::NOT_CONFIGURED];
 
@@ -163,7 +163,7 @@ final class ProjectService
         }
 
         // By the ID shown on the page (the display ID where there is one), smallest first: 41, 42, 43.
-        usort($milestones, static fn (array $a, array $b): int => self::idOrder($a['id'], $a['sdpId']) <=> self::idOrder($b['id'], $b['sdpId']));
+        usort($milestones, static fn (array $a, array $b): int => SdpFields::idOrder($a['id'], $a['sdpId']) <=> SdpFields::idOrder($b['id'], $b['sdpId']));
 
         $memberRows = [];
 
@@ -296,7 +296,7 @@ final class ProjectService
      */
     private static function tasksOf(array $rows): array
     {
-        return array_values(array_filter(array_map(static fn (array $row): ?RequestTask => RequestTask::fromSdp($row), $rows)));
+        return RequestTask::listFromSdp($rows);
     }
 
     /**
@@ -323,23 +323,6 @@ final class ProjectService
             'taskCount' => \count($tasks),
             'hours'     => SdpFields::hours($row, 'estimated_hours'),
         ];
-    }
-
-    /**
-     * Sort key for an ID as shown (for example "41" or "MS-41"): its number, compared as a number
-     * (shorter is smaller), then the ServiceDesk Plus ID.
-     *
-     * @return array{int, string, int, string}
-     */
-    private static function idOrder(string $shown, string $sdpId): array
-    {
-        $digits = ltrim((string) preg_replace('/\D+/', '', $shown), '0');
-
-        if ($digits === '') {
-            $digits = $sdpId;
-        }
-
-        return [\strlen($digits), $digits, \strlen($sdpId), $sdpId];
     }
 
     /**

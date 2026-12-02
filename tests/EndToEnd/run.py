@@ -224,6 +224,7 @@ def main():
           html.find('sdp-request-tasks') > html.find('data-sdp-expand') > 0 and all(t in html for t in ['4001', 'TASK-ONE', 'Implementation', 'Tech Tom', '4002', 'Testing']) and '>Not assigned<' in html)
     check('site: task titles are escaped, deleted tasks and task descriptions are not shown',
           'Replace &lt;i&gt;screen&lt;/i&gt;' in html and 'DELETED-TASK' not in html and 'TASK-INTERNAL-DESCRIPTION' not in html)
+    check('site: tasks are listed by ID, smallest first', 0 < html.find('TASK-ONE') < html.find('TASK-TWO'))
     check('site: a long description gets Show more (expand.js)', 'expand.js' in html and 'data-sdp-more="Show more"' in html)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=102')

@@ -60,9 +60,9 @@ $seed = static fn (): array => [
     // request id => tasks
     'tasks' => [
         '100' => [
-            ['id' => '4001', 'title' => 'Replace <i>screen</i> TASK-ONE', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'description' => 'TASK-INTERNAL-DESCRIPTION'],
-            ['id' => '4002', 'title' => 'Test the laptop TASK-TWO', 'type' => ['name' => 'Testing'], 'status' => ['name' => 'Closed']],
             ['id' => '4003', 'title' => 'DELETED-TASK', 'deleted' => true],
+            ['id' => '4002', 'title' => 'Test the laptop TASK-TWO', 'type' => ['name' => 'Testing'], 'status' => ['name' => 'Closed']],
+            ['id' => '4001', 'title' => 'Replace <i>screen</i> TASK-ONE', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'description' => 'TASK-INTERNAL-DESCRIPTION'],
         ],
         '300' => [['id' => '4300', 'title' => 'MONA-PRIVATE-TASK', 'status' => ['name' => 'Open']]],
     ],

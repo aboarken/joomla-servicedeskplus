@@ -98,6 +98,23 @@ final class SdpFields
         return trim(($d ? $d . ' d ' : '') . ($h ? $h . ' h ' : '') . ($m ? $m . ' min' : ''));
     }
 
+    /**
+     * Sort key for an ID as shown (for example "41" or "MS-41"): its number, compared as a number
+     * (shorter is smaller), then the ServiceDesk Plus ID. Sorting by it gives 9, 41, 42, 100.
+     *
+     * @return array{int, string, int, string}
+     */
+    public static function idOrder(string $shown, string $sdpId = ''): array
+    {
+        $digits = ltrim((string) preg_replace('/\D+/', '', $shown), '0');
+
+        if ($digits === '') {
+            $digits = $sdpId !== '' ? $sdpId : $shown;
+        }
+
+        return [\strlen($digits), $digits, \strlen($sdpId), $sdpId];
+    }
+
     /** Statuses after which a task or milestone counts as finished (100 %). */
     public static function isFinishedStatus(string $status): bool
     {
