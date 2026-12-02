@@ -54,4 +54,16 @@ final class RequestModel extends BaseModel
     {
         return $this->sdp()->getRequestApprovalsReader()->forRequest($this->identity(), $requestId);
     }
+
+    /**
+     * Tasks of the request (ID, title, type, owner, status). Call only after getItem() confirmed the user owns it.
+     *
+     * @return list<\SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestTask>
+     *
+     * @throws \SdpPortal\Component\ServiceDeskPlus\Administrator\Api\SdpException
+     */
+    public function getTasks(string $requestId): array
+    {
+        return $this->sdp()->getRequestTasksReader()->forRequest($this->identity(), $requestId);
+    }
 }

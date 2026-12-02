@@ -10,5 +10,6 @@
         <action name="sdp.approval.view" title="COM_SERVICEDESKPLUS_ACCESS_APPROVAL_VIEW" description="COM_SERVICEDESKPLUS_ACCESS_APPROVAL_VIEW_DESC" />
         <action name="sdp.approval.decide" title="COM_SERVICEDESKPLUS_ACCESS_APPROVAL_DECIDE" description="COM_SERVICEDESKPLUS_ACCESS_APPROVAL_DECIDE_DESC" />
         <action name="sdp.announcement.view" title="COM_SERVICEDESKPLUS_ACCESS_ANNOUNCEMENT_VIEW" description="COM_SERVICEDESKPLUS_ACCESS_ANNOUNCEMENT_VIEW_DESC" />
+        <action name="sdp.project.view" title="COM_SERVICEDESKPLUS_ACCESS_PROJECT_VIEW" description="COM_SERVICEDESKPLUS_ACCESS_PROJECT_VIEW_DESC" />
     </section>
 </access>

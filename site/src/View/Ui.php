@@ -17,7 +17,7 @@ final class Ui
 {
     /**
      * Colour ("tone") of a ServiceDesk Plus status: request statuses (Open, Assigned, In Progress, On Hold, Resolved,
-     * Closed, Canceled) and approval statuses (Pending, Approved, Rejected).
+     * Closed, Canceled), project statuses (Completed) and approval statuses (Pending, Approved, Rejected).
      */
     public static function tone(string $status): string
     {
@@ -26,7 +26,7 @@ final class Ui
         return match (true) {
             \in_array($s, ['open', 'assigned', 'in progress', 'inprogress'], true) => 'blue',
             \in_array($s, ['on hold', 'onhold'], true)                           => 'amber',
-            $s === 'resolved', str_contains($s, 'approved')                      => 'green',
+            $s === 'resolved', $s === 'completed', str_contains($s, 'approved') => 'green',
             $s === 'closed'                                                       => 'slate',
             \in_array($s, ['canceled', 'cancelled'], true),
             str_contains($s, 'reject'), str_contains($s, 'denied')                => 'red',

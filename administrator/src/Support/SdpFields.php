@@ -36,6 +36,27 @@ final class SdpFields
         return \is_scalar($id) && preg_match('/^[0-9]{1,20}$/', (string) $id) ? (string) $id : null;
     }
 
+    /**
+     * The number ServiceDesk Plus shows for a record: its display ID where the build has one
+     * (a plain value or {value, display_value}), otherwise its ID.
+     *
+     * @param array<string, mixed> $entity
+     */
+    public static function displayId(array $entity): string
+    {
+        $display = $entity['display_id'] ?? null;
+
+        if (\is_array($display)) {
+            $display = $display['display_value'] ?? $display['value'] ?? null;
+        }
+
+        if (\is_scalar($display) && trim((string) $display) !== '') {
+            return trim((string) $display);
+        }
+
+        return self::string($entity, 'id');
+    }
+
     /** @param array<string, mixed> $entity */
     public static function string(array $entity, string $key): string
     {

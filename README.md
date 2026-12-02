@@ -47,6 +47,9 @@ By integrating Joomla with ServiceDesk Plus, organizations can offer a unified p
 - Review available request actions.
 - Access relevant IT service information.
 
+- A request's page shows its **description** with its first part only when it is long, and a **Show more** button for the rest (*Show less* hides it again); without JavaScript the whole text is shown.
+- Under the description, **Tasks** lists the request's tasks from ServiceDesk Plus (`/api/v3/requests/{id}/tasks`): task ID, title, type, owner and status. Task descriptions are never read into the portal.
+
 ### Approvals
 - View pending approvals for **requests, changes, releases and purchase orders** in one list (ServiceDesk Plus has no approvals for problems), and the decisions made through the portal. The list works like My Requests: search, *Show* (waiting for my approval, approved by me, rejected by me, all my decisions), type, sort and pages.
 - Review approval details, including the **attachments** of the request, change or release (images and PDF open in a popup, other files are downloaded; the portal checks in ServiceDesk Plus that the user is an approver of that record first). For a purchase order the page also shows its details (vendor, requested by, dates, items with quantities and prices, totals) and its attachments.
@@ -61,6 +64,13 @@ ServiceDesk Plus only accepts an approval decision from the assigned approver, w
 - **Technicians** (users whose ServiceDesk Plus record is a technician) see all of them, including internal announcements for the team.
 - **Requesters** see public announcements; announcements limited to user groups only when their ServiceDesk Plus record lists one of those groups. Internal (technician-only) announcements are hidden from requesters.
 - Each time the list is loaded, a line in `administrator/logs/com_servicedeskplus.php` tells how many announcements were read, shown and hidden (and why).
+
+### Projects
+- The **My Projects** menu item lists the ServiceDesk Plus projects the user **owns or is a member of**, with ID, title, status, owner, the user's role, progress and end date. Search (ID, title, owner, type or status), *Status* (all, active, completed) with a card per choice, sort (end date, start date, title) and pages of 25.
+- Access follows ServiceDesk Plus: a project is shown only when the user's ServiceDesk Plus account is its owner or is listed in its members (`/api/v3/projects/{id}/project_members`), with the roles ServiceDesk Plus gives them. Every project page checks this again; any other project is "not found", and the attempt is recorded in the audit table.
+- A project's page shows its details (status, owner, my role, priority, project type, progress, start and end), the description (with *Show more*), milestones, tasks (ID, title, type, owner, status) and members with their roles.
+- Read-only: changes are made in ServiceDesk Plus. Users need the **View own projects** permission; it is not granted by default. The newest 200 projects are checked.
+- The API technician's role needs permission to view projects, their members, milestones and tasks.
 
 ### Assets & Equipment
 - View assets associated with the user.
@@ -117,7 +127,7 @@ You can always upgrade by installing a newer package over the existing one.
 
 ### Menu items
 
-Create front-end pages with **Menus → Add New Menu Item → ServiceDesk Plus**: *Dashboard*, *My Requests*, *Request Form*, *My Loans*, *My Approvals* and *Announcements*. The menu item title is shown as the page heading and browser title; the menu item's *Page Display* settings (*Browser Page Title*, *Show Page Heading*, *Page Heading*) are respected.
+Create front-end pages with **Menus → Add New Menu Item → ServiceDesk Plus**: *Dashboard*, *My Requests*, *Request Form*, *My Loans*, *My Approvals*, *Announcements* and *My Projects*. The menu item title is shown as the page heading and browser title; the menu item's *Page Display* settings (*Browser Page Title*, *Show Page Heading*, *Page Heading*) are respected.
 
 ## Configuration
 
@@ -170,7 +180,7 @@ The component does not generate separate Joomla email notifications for submitte
 
 The component is designed to work with Joomla's access control system (ACL).
 
-Administrators can manage access permissions for the component and its available functionality (*Components → ServiceDesk Plus → Options → Permissions*). The portal's own permissions (view requests, create requests, view and decide approvals, view loans, view announcements) are **not granted to any group after installation**, except Super Users: grant them to the user groups that should use each page.
+Administrators can manage access permissions for the component and its available functionality (*Components → ServiceDesk Plus → Options → Permissions*). The portal's own permissions (view requests, create requests, view and decide approvals, view loans, view announcements, view own projects) are **not granted to any group after installation**, except Super Users: grant them to the user groups that should use each page.
 
 To report a security problem, see [SECURITY.md](SECURITY.md) (privately, through the repository's **Security** tab; never in a public issue). The release workflow's actions are pinned to exact commits and kept up to date by Dependabot (`.github/dependabot.yml`); changes to the workflow, the build scripts, the update server files and the manifest are reviewed by the code owner (`.github/CODEOWNERS`).
 

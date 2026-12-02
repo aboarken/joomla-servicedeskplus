@@ -3,7 +3,20 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
-## [1.37.1] - 2026-12-02
+## [1.38.0] - 2026-12-02
+
+### Added
+- **My Projects** (new menu item type): the ServiceDesk Plus projects the user owns or is a member of, with ID, title, status, owner, the user's role, progress and end date. Search, *Status* (all, active, completed) with a card per choice, sort and pages of 25, like the other lists.
+  - Access follows ServiceDesk Plus: only projects whose owner is the user's ServiceDesk Plus account, or whose members (`/api/v3/projects/{id}/project_members`) list it, are shown, with the user's roles there. Each project page checks this again; any other project is "not found" and the attempt is audited (`project.view`, denied).
+  - A project's page: details (status, owner, my role, priority, project type, progress, start and end), description, milestones, tasks and members with their roles. Read-only.
+  - New permission **View own projects** (`sdp.project.view`), not granted by default.
+- **Request page → Tasks:** under the description, the request's tasks from ServiceDesk Plus (`/api/v3/requests/{id}/tasks`) with task ID, title, type, owner and status. Deleted tasks and task descriptions are not shown.
+
+### Changed
+- **Request page and approval page → Description:** a long description shows its first part, faded out, with a **Show more** button (and *Show less*). Short descriptions and pages without JavaScript show the whole text.
+- "Completed" is shown as a green badge.
+
+ - 2026-12-02
 
 ### Fixed
 - **Dashboard → My Requests:** the seven tiles keep four in a row, then three, on a phone too. Before, a screen 480 px wide or less showed them two per row. On a phone the tiles are only made more compact (smaller padding and text).

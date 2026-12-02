@@ -78,7 +78,45 @@ $field = static fn (string $labelKey, string $html): string => '<div><dt>' . Tex
 
         <section class="sdp-panel">
             <div class="sdp-panel-head"><h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_DESCRIPTION'); ?></h2></div>
-            <div class="sdp-panel-body sdp-text sdp-prose"><?php echo nl2br($this->escape($item->description !== '' ? $item->description : '—')); ?></div>
+            <div class="sdp-panel-body sdp-text sdp-prose" data-sdp-expand data-sdp-more="<?php echo $this->escape(Text::_('COM_SERVICEDESKPLUS_SHOW_MORE')); ?>" data-sdp-less="<?php echo $this->escape(Text::_('COM_SERVICEDESKPLUS_SHOW_LESS')); ?>"><?php echo nl2br($this->escape($item->description !== '' ? $item->description : '—')); ?></div>
+        </section>
+
+        <section class="sdp-panel">
+            <div class="sdp-panel-head">
+                <h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_TASKS'); ?></h2>
+                <?php if ($this->tasks !== []) : ?>
+                    <span class="sdp-panel-count"><?php echo Text::plural('COM_SERVICEDESKPLUS_TASKS_N', \count($this->tasks)); ?></span>
+                <?php endif; ?>
+            </div>
+            <?php if ($this->tasks === []) : ?>
+                <div class="sdp-panel-body sdp-empty"><?php echo Text::_('COM_SERVICEDESKPLUS_NO_TASKS'); ?></div>
+            <?php else : ?>
+                <div class="sdp-table-wrap">
+                    <table class="sdp-table sdp-request-tasks">
+                        <caption class="visually-hidden"><?php echo Text::_('COM_SERVICEDESKPLUS_TASKS'); ?></caption>
+                        <thead>
+                            <tr>
+                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_ID'); ?></th>
+                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_TITLE'); ?></th>
+                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_TYPE'); ?></th>
+                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASK_OWNER'); ?></th>
+                                <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_STATUS'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($this->tasks as $task) : ?>
+                            <tr>
+                                <td><?php echo $this->escape($task->id !== '' ? $task->id : '—'); ?></td>
+                                <td class="sdp-text"><?php echo $this->escape($task->title !== '' ? $task->title : '—'); ?></td>
+                                <td><?php echo $this->escape($task->type !== '' ? $task->type : '—'); ?></td>
+                                <td><?php echo $text($task->owner); ?></td>
+                                <td><?php echo Ui::badge($task->status); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
         </section>
 
         <section class="sdp-panel">

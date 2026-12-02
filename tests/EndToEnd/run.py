@@ -220,14 +220,36 @@ def main():
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=100')
     check('site: the request page shows the description as text', status == 200 and 'dark' in html and '<script>alert(1)</script>' not in html and not php_problems(html), php_problems(html) or status)
     check('site: the conversation shows notes for the requester only', 'VISIBLE-NOTE' in html and 'INTERNAL-TECH-NOTE' not in html)
+    check('site: the request page lists the tasks under the description (ID, title, type, owner, status)',
+          html.find('sdp-request-tasks') > html.find('data-sdp-expand') > 0 and all(t in html for t in ['4001', 'TASK-ONE', 'Implementation', 'Tech Tom', '4002', 'Testing']) and '>Not assigned<' in html)
+    check('site: task titles are escaped, deleted tasks and task descriptions are not shown',
+          'Replace &lt;i&gt;screen&lt;/i&gt;' in html and 'DELETED-TASK' not in html and 'TASK-INTERNAL-DESCRIPTION' not in html)
+    check('site: a long description gets Show more (expand.js)', 'expand.js' in html and 'data-sdp-more="Show more"' in html)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=102')
     check('site: the request page shows Assigned as a blue badge', status == 200 and 'sdp-tone-blue">Assigned<' in html and not php_problems(html), php_problems(html) or status)
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=103')
     check('site: the request page shows In Progress as a blue badge', status == 200 and 'sdp-tone-blue">In Progress<' in html, status)
 
+    # --- My Projects: only projects the user owns or is a member of -----------------------------
+    status, html, _, _ = ali.request('/' + OPTION + '&view=projects')
+    check('site: My Projects lists the projects the user is a member of or owns, with their role', status == 200 and not php_problems(html)
+          and 'PROJECT-ALI-MEMBER' in html and 'PROJECT-ALI-OWNER' in html and 'Project Member' in html and '>Owner<' in html, php_problems(html) or status)
+    check('site: My Projects hides projects the user is not a member of', 'PROJECT-SECRET-OTHER' not in html)
+    check('site: project titles are escaped', 'Network &lt;b&gt;upgrade&lt;/b&gt;' in html and 'Network <b>upgrade</b>' not in html)
+    status, html, _, _ = ali.request('/' + OPTION + '&view=projects&show=done')
+    check('site: the Completed filter shows completed projects only', 'PROJECT-ALI-OWNER' in html and 'PROJECT-ALI-MEMBER' not in html)
+    status, html, _, _ = ali.request('/' + OPTION + '&view=project&id=600')
+    check('site: the project page shows details, description, milestones, tasks and members', status == 200 and not php_problems(html)
+          and all(t in html for t in ['PRJ-600', 'Infrastructure', 'MILESTONE-ONE', 'PROJECT-TASK-ONE', 'Purchase', 'Project Manager', 'value="40"'])
+          and '<script>alert(3)</script>' not in html and 'data-sdp-expand' in html, php_problems(html) or status)
+    status, html, _, _ = ali.request('/' + OPTION + '&view=project&id=602')
+    check('site: a project the user is not a member of is a 404 (no IDOR)', status == 404 and 'SECRET-PROJECT' not in html, status)
+    status, html, _, _ = plain.request('/' + OPTION + '&view=projects')
+    check('site: My Projects needs the View own projects permission', status == 403 and 'PROJECT-ALI' not in html, status)
+
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=300')
-    check('site: another user\'s request is a 404 (no IDOR)', status == 404 and 'SECRET-SALARY-DATA' not in html, status)
+    check('site: another user\'s request is a 404 (no IDOR)', status == 404 and 'SECRET-SALARY-DATA' not in html and 'MONA-PRIVATE-TASK' not in html, status)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=0100')
     check('site: an id with a leading zero is refused', status == 404, status)
