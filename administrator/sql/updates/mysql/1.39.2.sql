@@ -1,1 +1,0 @@
--- No schema changes in 1.39.2.

@@ -54,6 +54,10 @@ $item  = $this->item;
                 echo $field('COM_SERVICEDESKPLUS_PRIORITY', $plain($project->priority));
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_TYPE', $plain($project->type));
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_PROGRESS', Ui::progress($project->percent));
+                if ($project->estimatedHours !== null) {
+                    echo $field('COM_SERVICEDESKPLUS_ESTIMATED_HOURS', $this->escape($project->estimatedHours));
+                }
+
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_START', $date($project->startAt));
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_END', $date($project->endAt));
 
@@ -77,6 +81,7 @@ $item  = $this->item;
             <div class="sdp-panel-head">
                 <h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_MILESTONES'); ?></h2>
             </div>
+            <?php $showHours = array_filter(array_column($item->milestones, 'hours'), static fn ($h): bool => $h !== null) !== []; ?>
             <?php if ($item->milestones === []) : ?>
                 <div class="sdp-panel-body sdp-empty"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_NO_MILESTONES'); ?></div>
             <?php else : ?>
@@ -91,6 +96,9 @@ $item  = $this->item;
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_STATUS'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_PROGRESS'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_TASKS'); ?></th>
+                                <?php if ($showHours) : ?>
+                                    <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_ESTIMATED_HOURS'); ?></th>
+                                <?php endif; ?>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_START'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_PROJECT_END'); ?></th>
                             </tr>
@@ -109,6 +117,9 @@ $item  = $this->item;
                                 <td><?php echo Ui::badge((string) $m['status']); ?></td>
                                 <td><?php echo Ui::progress(isset($m['percent']) ? (int) $m['percent'] : null); ?></td>
                                 <td><?php echo (int) ($m['taskCount'] ?? 0); ?></td>
+                                <?php if ($showHours) : ?>
+                                    <td><?php echo $plain((string) ($m['hours'] ?? '')); ?></td>
+                                <?php endif; ?>
                                 <td class="sdp-nowrap"><?php echo $date(isset($m['startAt']) ? (int) $m['startAt'] : null); ?></td>
                                 <td class="sdp-nowrap"><?php echo $date(isset($m['endAt']) ? (int) $m['endAt'] : null); ?></td>
                             </tr>

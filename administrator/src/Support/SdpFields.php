@@ -49,6 +49,55 @@ final class SdpFields
         return is_numeric($value) ? max(0, min(100, (int) round((float) $value))) : null;
     }
 
+    /**
+     * Hours field such as "estimated_hours" ("45", "12.50", 45 or {value}), formatted without
+     * trailing zeros ("45", "12.5"); null when missing or not a number.
+     *
+     * @param array<string, mixed> $entity
+     */
+    public static function hours(array $entity, string $key): ?string
+    {
+        $value = $entity[$key] ?? null;
+        $value = \is_array($value) ? ($value['value'] ?? null) : $value;
+
+        if (!is_numeric($value) || (float) $value < 0) {
+            return null;
+        }
+
+        return rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
+    }
+
+    /**
+     * A task's "estimated_effort" ({days, hours, minutes, display_value}) as ServiceDesk Plus
+     * shows it, for example "4 Days 2 Hrs 55 Mins"; null when not set ("-" or all zero).
+     *
+     * @param array<string, mixed> $entity
+     */
+    public static function effort(array $entity, string $key = 'estimated_effort'): ?string
+    {
+        $value = $entity[$key] ?? null;
+
+        if (!\is_array($value)) {
+            return null;
+        }
+
+        $parts = array_map(static fn (string $k): int => is_numeric($value[$k] ?? null) ? (int) $value[$k] : 0, ['days', 'hours', 'minutes']);
+
+        if (array_sum($parts) === 0) {
+            return null;
+        }
+
+        $display = \is_scalar($value['display_value'] ?? null) ? trim((string) $value['display_value']) : '';
+
+        if ($display !== '' && $display !== '-') {
+            return $display;
+        }
+
+        [$d, $h, $m] = $parts;
+
+        return trim(($d ? $d . ' d ' : '') . ($h ? $h . ' h ' : '') . ($m ? $m . ' min' : ''));
+    }
+
     /** Statuses after which a task or milestone counts as finished (100 %). */
     public static function isFinishedStatus(string $status): bool
     {

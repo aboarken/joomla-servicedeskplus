@@ -13,12 +13,12 @@ namespace SdpPortal\Component\ServiceDeskPlus\Administrator\Requests;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Support\SdpFields;
 
 /**
- * One task of a request, project or milestone: ID, title, type, owner, status and progress.
+ * One task of a request, project or milestone: ID, title, type, owner, status, progress and estimated effort.
  */
 final class RequestTask
 {
     /**
-     * A task row of GET .../tasks; null for a deleted task. Only these six fields are kept.
+     * A task row of GET .../tasks; null for a deleted task. Only these seven fields are kept.
      *
      * @param array<string, mixed> $row
      */
@@ -38,7 +38,8 @@ final class RequestTask
             SdpFields::name($row, 'owner'),
             $status,
             // A finished task without a percentage counts as done.
-            $percent ?? (SdpFields::isFinishedStatus($status) ? 100 : null)
+            $percent ?? (SdpFields::isFinishedStatus($status) ? 100 : null),
+            SdpFields::effort($row)
         );
     }
 
@@ -48,7 +49,8 @@ final class RequestTask
         public readonly string $type,
         public readonly string $owner,
         public readonly string $status,
-        public readonly ?int $percent = null
+        public readonly ?int $percent = null,
+        public readonly ?string $estimatedEffort = null
     ) {
     }
 
@@ -67,7 +69,8 @@ final class RequestTask
             (string) ($a['type'] ?? ''),
             (string) ($a['owner'] ?? ''),
             (string) ($a['status'] ?? ''),
-            isset($a['percent']) ? (int) $a['percent'] : null
+            isset($a['percent']) ? (int) $a['percent'] : null,
+            isset($a['estimatedEffort']) ? (string) $a['estimatedEffort'] : null
         );
     }
 }

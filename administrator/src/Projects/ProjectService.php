@@ -37,7 +37,7 @@ final class ProjectService
     public const ROLE_OWNER = 'Owner';
 
     /** Bump when Project or ProjectDetail change shape, so older cache entries are ignored. */
-    private const CACHE_VERSION = 'v6';
+    private const CACHE_VERSION = 'v7';
 
     private const FATAL = [SdpException::NETWORK, SdpException::AUTH, SdpException::NOT_CONFIGURED];
 
@@ -305,7 +305,7 @@ final class ProjectService
      * @param  array<string, mixed>  $row
      * @param  list<RequestTask>     $tasks
      *
-     * @return array{sdpId: string, id: string, title: string, status: string, owner: string, startAt: ?int, endAt: ?int, percent: ?int, taskCount: int}
+     * @return array{sdpId: string, id: string, title: string, status: string, owner: string, startAt: ?int, endAt: ?int, percent: ?int, taskCount: int, hours: ?string}
      */
     private static function milestoneRow(array $row, array $tasks): array
     {
@@ -321,6 +321,7 @@ final class ProjectService
             'endAt'     => SdpFields::timestamp($row, 'scheduled_end_time'),
             'percent'   => self::progressOf($tasks, $status, SdpFields::percent($row)),
             'taskCount' => \count($tasks),
+            'hours'     => SdpFields::hours($row, 'estimated_hours'),
         ];
     }
 
