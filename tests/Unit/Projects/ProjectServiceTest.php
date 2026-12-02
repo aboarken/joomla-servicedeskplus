@@ -24,7 +24,7 @@ final class ProjectServiceTest extends SdpTestCase
     {
         $client = $this->client(static function (string $method, string $url): TransportResponse {
             $members = static fn (string ...$ids): TransportResponse => FakeTransport::json(['members' => array_map(
-                static fn (string $id): array => ['id' => '30' . $id, 'is_active' => true, 'user' => ['id' => $id, 'name' => 'User ' . $id], 'role' => ['name' => 'Role of ' . $id]],
+                static fn (string $id): array => ['id' => '30' . $id, 'is_active' => true, 'user' => ['id' => $id, 'name' => 'User ' . $id, 'department' => $id === '501' ? ['name' => 'IT'] : null, 'jobtitle' => $id === '501' ? 'Engineer' : null], 'role' => ['name' => 'Role of ' . $id]],
                 $ids
             )]);
             $inactive = FakeTransport::json(['members' => [['is_active' => false, 'user' => ['id' => '501', 'name' => 'User 501'], 'role' => ['name' => 'Gone']]]]);
@@ -42,7 +42,13 @@ final class ProjectServiceTest extends SdpTestCase
                 '/api/v3/projects/3/members' => $members('502'),
                 '/api/v3/projects/3'                 => FakeTransport::json(['project' => ['id' => '3', 'title' => 'Other', 'owner' => ['id' => '502'], 'description' => 'secret']]),
                 '/api/v3/projects/1'                 => FakeTransport::json(['project' => ['id' => '1', 'title' => 'Member', 'owner' => ['id' => '900', 'name' => 'Tom'], 'type' => ['name' => 'Maintenance'], 'description' => '<p>Plan &amp; build</p>']]),
-                '/api/v3/projects/1/milestones'      => FakeTransport::json(['milestones' => [['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Closed']], ['id' => '12', 'deleted' => true]]]),
+                '/api/v3/projects/1/milestones'      => FakeTransport::json(['milestones' => [['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Open']], ['id' => '12', 'deleted' => true]]]),
+                '/api/v3/projects/1/milestones/11'   => FakeTransport::json(['milestone' => ['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Open'], 'project' => ['id' => '1'], 'description' => 'Draw it']]),
+                '/api/v3/projects/3/milestones/31'   => FakeTransport::json(['milestone' => ['id' => '31', 'title' => 'Secret', 'project' => ['id' => '3']]]),
+                '/api/v3/projects/1/milestones/11/tasks' => FakeTransport::json(['tasks' => [
+                    ['id' => '111', 'title' => 'Sketch', 'status' => ['name' => 'Closed']],
+                    ['id' => '112', 'title' => 'Review', 'status' => ['name' => 'Open'], 'percentage_completion' => '50'],
+                ]]),
                 '/api/v3/projects/1/tasks'           => FakeTransport::json(['tasks' => [['id' => '21', 'title' => 'Order', 'type' => ['name' => 'Purchase'], 'status' => ['name' => 'Open']]]]),
                 '/api/v3/projects/5/members'         => $inactive,
                 '/api/v3/projects/4/members' => FakeTransport::json(['response_status' => ['status' => 'failed']], 500),
@@ -87,13 +93,39 @@ final class ProjectServiceTest extends SdpTestCase
         self::assertSame('Plan & build', $detail->description);
         self::assertSame('Maintenance', $detail->project->type);
         self::assertSame(['Design'], array_column($detail->milestones, 'title'));
+        // No percentage from ServiceDesk Plus: the average of its tasks (100 % closed, 50 %).
+        self::assertSame(75, $detail->milestones[0]['percent']);
+        self::assertSame('11', $detail->milestones[0]['sdpId']);
         self::assertSame('Purchase', $detail->tasks[0]->type);
-        self::assertSame([['name' => 'User 501', 'roles' => 'Role of 501'], ['name' => 'User 900', 'roles' => 'Role of 900']], $detail->members);
+        self::assertSame([
+            ['name' => 'User 501', 'roles' => 'Role of 501', 'department' => 'IT', 'jobTitle' => 'Engineer'],
+            ['name' => 'User 900', 'roles' => 'Role of 900', 'department' => '', 'jobTitle' => ''],
+        ], $detail->members);
     }
 
     public function testAnInvalidIdIsNotFound(): void
     {
         $this->expectException(ProjectNotFound::class);
         $this->service()->getForUser(Identity::matched(7, '501'), '1 OR 1=1');
+    }
+
+    public function testAMilestonePageHasItsTasksAndProgressForMembersOnly(): void
+    {
+        $milestone = $this->service()->getMilestoneForUser(Identity::matched(7, '501'), '1', '11');
+
+        self::assertSame('Design', $milestone->milestone['title']);
+        self::assertSame('Draw it', $milestone->description);
+        self::assertSame(['Sketch', 'Review'], array_map(static fn ($t): string => $t->title, $milestone->tasks));
+        self::assertSame(75, $milestone->milestone['percent']);
+
+        $this->expectException(ProjectNotFound::class);
+        $this->service()->getMilestoneForUser(Identity::matched(7, '501'), '3', '31');
+    }
+
+    public function testProgressIsTheOwnPercentageOrTheAverageOfTheTasks(): void
+    {
+        self::assertSame(30, ProjectService::progressOf([], 'Open', 30));
+        self::assertNull(ProjectService::progressOf([], 'Open', null));
+        self::assertSame(100, ProjectService::progressOf([], 'Closed', null));
     }
 }

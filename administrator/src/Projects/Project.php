@@ -38,6 +38,14 @@ final class Project
     ) {
     }
 
+    public function withPercent(?int $percent): self
+    {
+        $a            = $this->toArray();
+        $a['percent'] = $percent;
+
+        return self::fromArray($a);
+    }
+
     /** Completed, Closed and Canceled projects are done; every other status is active. */
     public function isDone(): bool
     {
@@ -50,9 +58,6 @@ final class Project
      */
     public static function fromSdp(array $p, array $myRoles): self
     {
-        $percent = $p['percentage_completion'] ?? $p['percent_completion'] ?? null;
-        $percent = \is_array($percent) ? ($percent['value'] ?? null) : $percent;
-
         return new self(
             SdpFields::string($p, 'id'),
             SdpFields::displayId($p),
@@ -66,7 +71,7 @@ final class Project
             SdpFields::timestamp($p, 'scheduled_end_time'),
             SdpFields::timestamp($p, 'actual_start_time'),
             SdpFields::timestamp($p, 'actual_end_time'),
-            is_numeric($percent) ? max(0, min(100, (int) round((float) $percent))) : null,
+            SdpFields::percent($p) ?? SdpFields::percent($p, 'percent_completion'),
             $myRoles
         );
     }

@@ -3,7 +3,16 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
-## [1.38.1] - 2026-12-02
+## [1.39.0] - 2026-12-02
+
+### Added
+- **Milestone pages:** on a project's page each milestone (ID and title) is a link to its own page with its details (status, owner, priority, progress, start and end, actual start and end), description and tasks (`/api/v3/projects/{id}/milestones/{milestone_id}` and `.../tasks`). The page first checks that the user owns or is a member of the project, and that the milestone belongs to it; otherwise it is "not found".
+- **Progress of milestones:** the project page's Milestones table has *Progress* and *Tasks* columns. ServiceDesk Plus gives no percentage for a milestone, so its progress is the average of its tasks' progress (a closed task counts as 100 %); a milestone without tasks is 100 % when closed.
+- **Progress of tasks:** every Tasks table (request, project and milestone pages) has a *Progress* column, from the task's `percentage_completion` (a closed task without one counts as 100 %).
+- A project without a percentage from ServiceDesk Plus shows the average progress of its tasks.
+- **Project page → Members:** *Department* and *Job title* columns, from each member's ServiceDesk Plus user.
+
+ - 2026-12-02
 
 ### Fixed
 - **Project page → Members** was empty: members are read from `/api/v3/projects/{id}/members` as in the ServiceDesk Plus API documentation (each with its user and role), instead of `/project_members`. Members marked inactive in the project are not counted. This also lets members who are not the owner see their projects in My Projects.

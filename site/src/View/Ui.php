@@ -47,4 +47,18 @@ final class Ui
         return '<span class="sdp-badge sdp-tone-' . ($tone ?? self::tone($text)) . '">'
             . htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</span>';
     }
+
+    /**
+     * Progress bar with its percentage ("—" when unknown). Uses the <progress> element, so no style attribute.
+     */
+    public static function progress(?int $percent): string
+    {
+        if ($percent === null) {
+            return '—';
+        }
+
+        $percent = max(0, min(100, $percent));
+
+        return '<span class="sdp-nowrap"><progress class="sdp-progress" max="100" value="' . $percent . '">' . $percent . '%</progress> ' . $percent . '%</span>';
+    }
 }

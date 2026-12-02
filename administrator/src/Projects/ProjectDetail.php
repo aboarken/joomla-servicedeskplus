@@ -20,8 +20,8 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestTask;
 final class ProjectDetail
 {
     /**
-     * @param  list<array{name: string, roles: string}>  $members
-     * @param  list<array{id: string, title: string, status: string, owner: string, startAt: ?int, endAt: ?int}>  $milestones
+     * @param  list<array{name: string, roles: string, department: string, jobTitle: string}>  $members
+     * @param  list<array{sdpId: string, id: string, title: string, status: string, owner: string, startAt: ?int, endAt: ?int, percent: ?int, taskCount: int}>  $milestones
      * @param  list<RequestTask>  $tasks
      */
     public function __construct(

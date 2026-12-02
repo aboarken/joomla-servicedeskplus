@@ -37,7 +37,7 @@ final class ProjectService
     public const ROLE_OWNER = 'Owner';
 
     /** Bump when Project or ProjectDetail change shape, so older cache entries are ignored. */
-    private const CACHE_VERSION = 'v2';
+    private const CACHE_VERSION = 'v4';
 
     private const FATAL = [SdpException::NETWORK, SdpException::AUTH, SdpException::NOT_CONFIGURED];
 
@@ -149,21 +149,16 @@ final class ProjectService
             throw new ProjectNotFound();
         }
 
-        $milestones = [];
+        $milestoneRows = array_values(array_filter(
+            $this->part($client, $projectId, 'milestones'),
+            static fn (array $row): bool => !filter_var($row['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN)
+                && (bool) preg_match('/^[1-9][0-9]{0,19}$/', SdpFields::string($row, 'id'))
+        ));
+        $milestoneTasks = $this->milestoneTasks($client, $projectId, array_map(static fn (array $r): string => SdpFields::string($r, 'id'), $milestoneRows));
+        $milestones     = [];
 
-        foreach ($this->part($client, $projectId, 'milestones') as $row) {
-            if (filter_var($row['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-                continue;
-            }
-
-            $milestones[] = [
-                'id'      => SdpFields::displayId($row),
-                'title'   => trim(SdpFields::string($row, 'title')),
-                'status'  => SdpFields::name($row, 'status'),
-                'owner'   => SdpFields::name($row, 'owner'),
-                'startAt' => SdpFields::timestamp($row, 'scheduled_start_time'),
-                'endAt'   => SdpFields::timestamp($row, 'scheduled_end_time'),
-            ];
+        foreach ($milestoneRows as $row) {
+            $milestones[] = self::milestoneRow($row, $milestoneTasks[SdpFields::string($row, 'id')] ?? []);
         }
 
         $memberRows = [];
@@ -172,24 +167,177 @@ final class ProjectService
             $member = $this->memberOf($row);
 
             if ($member !== null && SdpFields::name($member, 'name') !== '') {
-                $memberRows[] = ['name' => SdpFields::name($member, 'name'), 'roles' => implode(', ', self::roleNames($row))];
+                $memberRows[] = [
+                    'name'       => SdpFields::name($member, 'name'),
+                    'roles'      => implode(', ', self::roleNames($row)),
+                    // The member's user record carries "department" ({name}) and "jobtitle".
+                    'department' => SdpFields::name($member, 'department'),
+                    'jobTitle'   => trim(SdpFields::string($member, 'jobtitle') !== '' ? SdpFields::string($member, 'jobtitle') : SdpFields::string($member, 'job_title')),
+                ];
             }
         }
 
+        $tasks = self::tasksOf($this->part($client, $projectId, 'tasks'));
+        $info  = Project::fromSdp($project, $roles);
+
         $detail = new ProjectDetail(
-            Project::fromSdp($project, $roles),
+            // Without a percentage from ServiceDesk Plus, the project's progress is that of its tasks.
+            $info->percent === null ? $info->withPercent(self::progressOf($tasks, $info->status, null)) : $info,
             HtmlText::toPlain(SdpFields::string($project, 'description')),
             $memberRows,
             $milestones,
-            array_values(array_filter(array_map(
-                static fn (array $row): ?RequestTask => RequestTask::fromSdp($row),
-                $this->part($client, $projectId, 'tasks')
-            )))
+            $tasks
         );
 
         $this->cache->set($identity, $cacheKey, $detail->toArray());
 
         return $detail;
+    }
+
+    /**
+     * One milestone of a project, with its tasks. The user must own or be a member of the project:
+     * this is checked first, by getForUser().
+     *
+     * @throws ProjectNotFound  when the project or milestone does not exist or the user may not see it
+     * @throws SdpException
+     */
+    public function getMilestoneForUser(Identity $identity, string $projectId, string $milestoneId): MilestoneDetail
+    {
+        try {
+            $milestoneId = SdpClient::id($milestoneId);
+        } catch (\InvalidArgumentException) {
+            throw new ProjectNotFound();
+        }
+
+        // Membership of the project, checked again (or from the user's own recent check).
+        $project = $this->getForUser($identity, $projectId)->project;
+
+        $cacheKey = 'milestone:' . self::CACHE_VERSION . ':' . $project->id . ':' . $milestoneId;
+        $cached   = $this->cache->get($identity, $cacheKey);
+
+        if ($cached !== null) {
+            return MilestoneDetail::fromArray($cached);
+        }
+
+        $client = ($this->clientFactory)();
+
+        try {
+            $row = $client->getMilestone($project->id, $milestoneId);
+        } catch (SdpException $e) {
+            if (\in_array($e->getKind(), [SdpException::NOT_FOUND, SdpException::VALIDATION], true)) {
+                throw new ProjectNotFound();
+            }
+
+            throw $e;
+        }
+
+        // The milestone must belong to this project.
+        $owner = SdpFields::id($row, 'project');
+
+        if (filter_var($row['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN) || ($owner !== null && $owner !== $project->id)) {
+            throw new ProjectNotFound();
+        }
+
+        $tasks  = $this->milestoneTasks($client, $project->id, [$milestoneId])[$milestoneId] ?? [];
+        $detail = new MilestoneDetail(
+            $project->id,
+            $project->title,
+            self::milestoneRow($row, $tasks),
+            SdpFields::name($row, 'priority'),
+            SdpFields::timestamp($row, 'actual_start_time'),
+            SdpFields::timestamp($row, 'actual_end_time'),
+            HtmlText::toPlain(SdpFields::string($row, 'description')),
+            $tasks
+        );
+
+        $this->cache->set($identity, $cacheKey, $detail->toArray());
+
+        return $detail;
+    }
+
+    /**
+     * The tasks of each milestone, read at once; a milestone whose tasks cannot be read has none.
+     *
+     * @param  list<string>  $milestoneIds
+     *
+     * @return array<string, list<RequestTask>>
+     */
+    private function milestoneTasks(SdpClient $client, string $projectId, array $milestoneIds): array
+    {
+        $out = [];
+
+        foreach ($client->getMilestoneTasksMany($projectId, $milestoneIds) as $milestoneId => $rows) {
+            if ($rows instanceof SdpException) {
+                if (\in_array($rows->getKind(), self::FATAL, true)) {
+                    throw $rows;
+                }
+
+                if ($rows->getKind() !== SdpException::NOT_FOUND) {
+                    $this->logger->warning(\sprintf('Tasks of milestone %s of project %s could not be read (%s)', $milestoneId, $projectId, $rows->getKind()));
+                }
+
+                $rows = [];
+            }
+
+            $out[(string) $milestoneId] = self::tasksOf($rows);
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     *
+     * @return list<RequestTask>
+     */
+    private static function tasksOf(array $rows): array
+    {
+        return array_values(array_filter(array_map(static fn (array $row): ?RequestTask => RequestTask::fromSdp($row), $rows)));
+    }
+
+    /**
+     * A milestone as a row of display values.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  list<RequestTask>     $tasks
+     *
+     * @return array{sdpId: string, id: string, title: string, status: string, owner: string, startAt: ?int, endAt: ?int, percent: ?int, taskCount: int}
+     */
+    private static function milestoneRow(array $row, array $tasks): array
+    {
+        $status = SdpFields::name($row, 'status');
+
+        return [
+            'sdpId'     => SdpFields::string($row, 'id'),
+            'id'        => SdpFields::displayId($row),
+            'title'     => trim(SdpFields::string($row, 'title')),
+            'status'    => $status,
+            'owner'     => SdpFields::name($row, 'owner'),
+            'startAt'   => SdpFields::timestamp($row, 'scheduled_start_time'),
+            'endAt'     => SdpFields::timestamp($row, 'scheduled_end_time'),
+            'percent'   => self::progressOf($tasks, $status, SdpFields::percent($row)),
+            'taskCount' => \count($tasks),
+        ];
+    }
+
+    /**
+     * Progress of a milestone or project: the percentage ServiceDesk Plus gives, otherwise the
+     * average progress of its tasks (a task without one counts as 0 %, a finished one as 100 %),
+     * otherwise 100 % when it is finished; null when nothing tells.
+     *
+     * @param  list<RequestTask>  $tasks
+     */
+    public static function progressOf(array $tasks, string $status, ?int $own): ?int
+    {
+        if ($own !== null) {
+            return $own;
+        }
+
+        if ($tasks !== []) {
+            return (int) round(array_sum(array_map(static fn (RequestTask $t): int => $t->percent ?? 0, $tasks)) / \count($tasks));
+        }
+
+        return SdpFields::isFinishedStatus($status) ? 100 : null;
     }
 
     /**
