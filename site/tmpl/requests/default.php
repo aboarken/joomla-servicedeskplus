@@ -73,7 +73,7 @@ $types       = [
             <select class="sdp-input" id="sdp-status" name="status">
                 <option value="<?php echo RequestQuery::ALL_STATUSES; ?>" <?php echo $q->status === '' ? 'selected' : ''; ?>><?php echo Text::_('COM_SERVICEDESKPLUS_ALL_STATUSES'); ?></option>
                 <?php if (RequestQuery::activeOf($this->statuses) !== []) : ?>
-                    <option value="<?php echo RequestQuery::ACTIVE; ?>" <?php echo $q->status === RequestQuery::ACTIVE ? 'selected' : ''; ?>><?php echo $this->escape(implode(', ', RequestQuery::activeOf($this->statuses))); ?></option>
+                    <option value="<?php echo RequestQuery::ACTIVE; ?>" <?php echo $q->status === RequestQuery::ACTIVE ? 'selected' : ''; ?>><?php echo Text::_('COM_SERVICEDESKPLUS_STATUS_NOT_COMPLETED'); ?></option>
                 <?php endif; ?>
                 <?php foreach ($this->statuses as $status) : ?>
                     <option value="<?php echo $this->escape($status); ?>" <?php echo $status === $q->status ? 'selected' : ''; ?>><?php echo $this->escape($status); ?></option>

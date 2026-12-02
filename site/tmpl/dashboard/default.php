@@ -48,14 +48,8 @@ $panelHead = static fn (string $title, string $url = '', string $linkText = ''):
 
 $viewAll = Text::_('COM_SERVICEDESKPLUS_DASHBOARD_VIEW_ALL');
 $error   = fn (string $message): string => '<div class="sdp-panel-body"><div class="sdp-alert sdp-tone-red" role="alert">' . $e($message) . '</div></div>';
-// My Requests tiles: bucket => label, tone.
-$tiles = [
-    'open'     => ['COM_SERVICEDESKPLUS_DASHBOARD_OPEN', 'blue'],
-    'on_hold'  => ['COM_SERVICEDESKPLUS_DASHBOARD_ON_HOLD', 'amber'],
-    'resolved' => ['COM_SERVICEDESKPLUS_DASHBOARD_RESOLVED', 'green'],
-    'closed'   => ['COM_SERVICEDESKPLUS_DASHBOARD_CLOSED', 'slate'],
-    'canceled' => ['COM_SERVICEDESKPLUS_DASHBOARD_CANCELED', 'red'],
-];
+// My Requests tiles: bucket (or Open, Assigned, In Progress each) => label, tone.
+$tiles = $this->requestTiles();
 ?>
 <div class="com-servicedeskplus sdp-dashboard" data-sdp-root="dashboard">
     <?php if ($this->showPageHeading) : ?>
@@ -316,7 +310,7 @@ $tiles = [
                     <?php echo $error($this->requestsError); ?>
                 <?php elseif ($r !== null) : ?>
                     <div class="sdp-panel-body">
-                        <div class="sdp-tiles<?php echo count($tiles) === 5 ? ' sdp-tiles--five' : ''; ?>">
+                        <div class="sdp-tiles<?php echo count($tiles) === 5 ? ' sdp-tiles--five' : (count($tiles) >= 6 ? ' sdp-tiles--four' : ''); ?>">
                             <?php foreach ($tiles as $bucket => [$labelKey, $tone]) :
                                 // Open and on hold: counted from the rows read; resolved, closed and canceled: counted by SDP.
                                 $counted = $r->counted[$bucket] ?? null;

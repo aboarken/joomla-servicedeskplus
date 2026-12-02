@@ -541,6 +541,23 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/*
+ * Seven tiles (Open, Assigned, In Progress, On Hold | Resolved, Closed, Canceled): four in a row,
+ * all the same size; the second row fills from the left. A little less padding, so four fit.
+ */
+.com-servicedeskplus .sdp-tiles--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.com-servicedeskplus .sdp-tiles--four > .sdp-tile {
+  padding: 0.75rem 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .com-servicedeskplus .sdp-tiles--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* On a narrow phone, two in a row again; the fifth takes the whole row. */
 @media (max-width: 380px) {
   .com-servicedeskplus .sdp-tiles--five { grid-template-columns: repeat(2, minmax(0, 1fr)); }

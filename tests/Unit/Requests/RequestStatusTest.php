@@ -128,4 +128,24 @@ final class RequestStatusTest extends SdpTestCase
             self::assertContains($status, $read);
         }
     }
+
+    public function testOpenAssignedAndInProgressAreAlsoCountedOneByOne(): void
+    {
+        $stats = RequestStats::fromSdp([
+            ['status' => ['name' => 'Open'], 'is_service_request' => false],
+            ['status' => ['name' => 'Assigned'], 'is_service_request' => true],
+            ['status' => ['name' => 'Assigned'], 'is_service_request' => false],
+            ['status' => ['name' => 'In Progress'], 'is_service_request' => false],
+            ['status' => ['name' => 'On Hold'], 'is_service_request' => true],
+        ], false);
+
+        self::assertSame(4, $stats->incident['open'] + $stats->service['open']);
+        self::assertSame([1, 0], [$stats->incident['stage_open'], $stats->service['stage_open']]);
+        self::assertSame([1, 1], [$stats->incident['stage_assigned'], $stats->service['stage_assigned']]);
+        self::assertSame([1, 0], [$stats->incident['stage_in_progress'], $stats->service['stage_in_progress']]);
+        self::assertSame(1, $stats->service['on_hold']);
+        self::assertNull(RequestStats::stage('On Hold'));
+        // The counts survive the cache.
+        self::assertSame(2, RequestStats::fromArray($stats->toArray())->incident['stage_open'] + 1);
+    }
 }
