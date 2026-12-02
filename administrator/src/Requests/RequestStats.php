@@ -24,6 +24,12 @@ final class RequestStats
     public const BUCKETS = ['open', 'on_hold'];
 
     /**
+     * The open bucket by status, for the Dashboard's Open, Assigned and In Progress tiles
+     * (counted in the same arrays as the buckets).
+     */
+    public const STAGES = ['stage_open', 'stage_assigned', 'stage_in_progress'];
+
+    /**
      * @param  array<string, int>      $service    bucket => count, plus "total"
      * @param  array<string, int>      $incident   bucket => count, plus "total"
      * @param  bool                    $truncated  More requests exist than were counted
@@ -80,12 +86,22 @@ final class RequestStats
                 continue;
             }
 
+            $stage = self::stage(SdpFields::name($r, 'status'));
+
             if (self::isServiceRequest($r)) {
                 $service[$bucket]++;
                 $service['total']++;
+
+                if ($stage !== null) {
+                    $service[$stage]++;
+                }
             } else {
                 $incident[$bucket]++;
                 $incident['total']++;
+
+                if ($stage !== null) {
+                    $incident[$stage]++;
+                }
             }
 
             $created = SdpFields::timestamp($r, 'created_time');
@@ -204,6 +220,19 @@ final class RequestStats
     }
 
     /**
+     * Which of the open statuses (STAGES) a status is; null for every other status.
+     */
+    public static function stage(string $status): ?string
+    {
+        return match (mb_strtolower(trim($status))) {
+            'open'                      => 'stage_open',
+            'assigned'                  => 'stage_assigned',
+            'in progress', 'inprogress' => 'stage_in_progress',
+            default                     => null,
+        };
+    }
+
+    /**
      * Service request or incident: SDP's is_service_request flag, else the template's
      * is_service_template, else whether a service category is set.
      *
@@ -236,7 +265,7 @@ final class RequestStats
     /** @return array<string, int> */
     private static function empty(): array
     {
-        return array_fill_keys([...self::BUCKETS, 'total'], 0);
+        return array_fill_keys([...self::BUCKETS, ...self::STAGES, 'total'], 0);
     }
 
     /** @return array<string, mixed> */

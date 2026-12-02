@@ -204,8 +204,8 @@ def main():
     check('site: a subject with markup is escaped', 'Laptop &lt;b&gt;broken&lt;/b&gt;' in html and 'Laptop <b>broken</b>' not in html)
 
     check('site: My Requests shows Open, Assigned and In Progress by default', all(t in html for t in ['Laptop', 'ASSIGNED-ONE', 'INPROGRESS-ONE']) and 'CLOSED-ONE' not in html and 'CANCELED-ONE' not in html and 'New mouse' not in html)
-    check('site: the status filter offers Open, Assigned and In Progress together, and each alone',
-          re.search(r'<option value="active" selected>Open, Assigned, In Progress</option>', html) is not None
+    check('site: the status filter offers Not Completed (Open, Assigned, In Progress) and each status alone',
+          re.search(r'<option value="active" selected>Not Completed</option>', html) is not None
           and '<option value="Assigned"' in html and '<option value="In Progress"' in html, re.findall(r'<option value="[^"]*"[^>]*>[^<]*', html)[:9])
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=requests&status=In%20Progress')
@@ -246,7 +246,11 @@ def main():
             m = re.search(r'Open requests\s*</[^>]+>\s*<[^>]+>\s*(\d+)', html)
             check('site: the Dashboard counts Assigned and In Progress as open', m is not None and m.group(1) == '3', m.group(1) if m else run_text_excerpt(html, 'Open requests'))
             check('site: the Open figure links to the new filter', 'status=active' in html)
-            check('site: the Open tile says it includes Assigned and In Progress', 'sdp-tile-sub">Open, Assigned, In Progress<' in html)
+            tiles = dict((label, int(n)) for n, label in re.findall(r'sdp-tile-value">(\d+)</span>\s*<span class="sdp-tile-label">([^<]+)<', html))
+            check('site: My Requests has seven tiles: Open, Assigned, In Progress, On Hold, Resolved, Closed, Canceled',
+                  list(tiles) == ['Open', 'Assigned', 'In Progress', 'On Hold', 'Resolved', 'Closed', 'Canceled'] and 'sdp-tiles--four' in html, tiles)
+            check('site: Assigned and In Progress are counted on their own tiles', tiles.get('Assigned') == 1 and tiles.get('In Progress') == 1, tiles)
+            check('site: each open tile links to its own status', 'status=Assigned' in html and 'status=In%20Progress' in html)
             check('site: the charts say which statuses they count', 'Open, Assigned, In Progress and On Hold requests.' in html)
             m = re.search(r'sdp-tile-value">(\d+)</span>\s*<span class="sdp-tile-label">Canceled<', html)
             check('site: the Dashboard has a Canceled tile with the count', m is not None and m.group(1) == '1', m.group(1) if m else run_text_excerpt(html, 'Canceled'))

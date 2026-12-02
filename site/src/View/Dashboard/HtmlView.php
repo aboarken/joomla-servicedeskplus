@@ -42,6 +42,32 @@ final class HtmlView extends BaseHtmlView
     public array $openStatuses = [];
 
     /**
+     * The My Requests tiles: bucket or stage => [language key, tone]. Open, Assigned and In
+     * Progress get a tile each when the status filter has more than one of them; otherwise one
+     * Open tile counts them all.
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public function requestTiles(): array
+    {
+        $stages = [
+            'stage_open'        => ['COM_SERVICEDESKPLUS_DASHBOARD_OPEN', 'blue'],
+            'stage_assigned'    => ['COM_SERVICEDESKPLUS_DASHBOARD_ASSIGNED', 'purple'],
+            'stage_in_progress' => ['COM_SERVICEDESKPLUS_DASHBOARD_IN_PROGRESS', 'teal'],
+        ];
+        $open = \count($this->openStatuses) > 1
+            ? array_intersect_key($stages, $this->statusNames)
+            : ['open' => ['COM_SERVICEDESKPLUS_DASHBOARD_OPEN', 'blue']];
+
+        return $open + [
+            'on_hold'  => ['COM_SERVICEDESKPLUS_DASHBOARD_ON_HOLD', 'amber'],
+            'resolved' => ['COM_SERVICEDESKPLUS_DASHBOARD_RESOLVED', 'green'],
+            'closed'   => ['COM_SERVICEDESKPLUS_DASHBOARD_CLOSED', 'slate'],
+            'canceled' => ['COM_SERVICEDESKPLUS_DASHBOARD_CANCELED', 'red'],
+        ];
+    }
+
+    /**
      * What the Open figures include, e.g. "Open, Assigned, In Progress"; '' when only one status.
      */
     public function openIncludes(): string
@@ -103,6 +129,10 @@ final class HtmlView extends BaseHtmlView
 
                 foreach ($model->getRequestStatuses() as $status) {
                     $this->statusNames[RequestStats::bucket($status)] ??= $status;
+
+                    if (($stage = RequestStats::stage($status)) !== null) {
+                        $this->statusNames[$stage] ??= $status;
+                    }
                 }
 
                 $this->openStatuses = RequestQuery::activeOf($model->getRequestStatuses());
