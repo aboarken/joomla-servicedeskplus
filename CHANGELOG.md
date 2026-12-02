@@ -3,6 +3,11 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.36.1] - 2026-12-02
+
+### Changed
+- **Dashboard → My Requests:** the five tiles are laid out three in the first row (Open, On Hold, Resolved) and two in the second (Closed, Canceled), instead of two per row with Canceled alone. On a very narrow phone they go back to two per row.
+
 ## [1.36.0] - 2026-12-02
 
 ### Added

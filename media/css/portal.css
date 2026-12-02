@@ -533,9 +533,23 @@
   gap: 0.75rem;
 }
 
-/* An odd last tile (Canceled, the fifth) takes the whole row. */
-.com-servicedeskplus .sdp-tiles > .sdp-tile:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+/*
+ * Five tiles (Open, On Hold, Resolved | Closed, Canceled): three in the first row, two in the
+ * second. A grid of six columns: the first three tiles take two each, the last two three each.
+ */
+.com-servicedeskplus .sdp-tiles--five {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.com-servicedeskplus .sdp-tiles--five > .sdp-tile { grid-column: span 2; }
+.com-servicedeskplus .sdp-tiles--five > .sdp-tile:nth-child(n + 4) { grid-column: span 3; }
+
+/* On a narrow phone, two in a row again; the fifth takes the whole row. */
+@media (max-width: 380px) {
+  .com-servicedeskplus .sdp-tiles--five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .com-servicedeskplus .sdp-tiles--five > .sdp-tile,
+  .com-servicedeskplus .sdp-tiles--five > .sdp-tile:nth-child(n + 4) { grid-column: auto; }
+  .com-servicedeskplus .sdp-tiles--five > .sdp-tile:last-child { grid-column: 1 / -1; }
 }
 
 .com-servicedeskplus .sdp-tile {
