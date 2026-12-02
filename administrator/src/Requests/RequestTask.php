@@ -17,8 +17,29 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Support\SdpFields;
  */
 final class RequestTask
 {
+    /** Closed, completed or resolved. */
+    public function isFinished(): bool
+    {
+        return SdpFields::isFinishedStatus($this->status);
+    }
+
     /**
-     * A task row of GET .../tasks; null for a deleted task. Only these seven fields are kept.
+     * The tasks of a GET .../tasks answer, without deleted ones, by the ID shown, smallest first.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     *
+     * @return list<self>
+     */
+    public static function listFromSdp(array $rows): array
+    {
+        $tasks = array_values(array_filter(array_map(static fn (array $row): ?self => self::fromSdp($row), $rows)));
+        usort($tasks, static fn (self $a, self $b): int => SdpFields::idOrder($a->id) <=> SdpFields::idOrder($b->id));
+
+        return $tasks;
+    }
+
+    /**
+     * A task row of GET .../tasks; null for a deleted task. Only these eight fields are kept.
      *
      * @param array<string, mixed> $row
      */
@@ -28,8 +49,15 @@ final class RequestTask
             return null;
         }
 
-        $status  = SdpFields::name($row, 'status');
-        $percent = SdpFields::percent($row);
+        $status   = SdpFields::name($row, 'status');
+        $percent  = SdpFields::percent($row);
+        $finished = SdpFields::isFinishedStatus($status);
+        $due      = SdpFields::timestamp($row, 'due_by_time') ?? SdpFields::timestamp($row, 'scheduled_end_time');
+
+        // ServiceDesk Plus's own "overdue" flag where it sends one; otherwise past its due date and not finished.
+        $overdue = !$finished && (\array_key_exists('overdue', $row)
+            ? filter_var($row['overdue'], FILTER_VALIDATE_BOOLEAN)
+            : ($due !== null && $due < time()));
 
         return new self(
             SdpFields::displayId($row),
@@ -38,8 +66,9 @@ final class RequestTask
             SdpFields::name($row, 'owner'),
             $status,
             // A finished task without a percentage counts as done.
-            $percent ?? (SdpFields::isFinishedStatus($status) ? 100 : null),
-            SdpFields::effort($row)
+            $percent ?? ($finished ? 100 : null),
+            SdpFields::effort($row),
+            $overdue
         );
     }
 
@@ -50,7 +79,8 @@ final class RequestTask
         public readonly string $owner,
         public readonly string $status,
         public readonly ?int $percent = null,
-        public readonly ?string $estimatedEffort = null
+        public readonly ?string $estimatedEffort = null,
+        public readonly bool $overdue = false
     ) {
     }
 
@@ -70,7 +100,8 @@ final class RequestTask
             (string) ($a['owner'] ?? ''),
             (string) ($a['status'] ?? ''),
             isset($a['percent']) ? (int) $a['percent'] : null,
-            isset($a['estimatedEffort']) ? (string) $a['estimatedEffort'] : null
+            isset($a['estimatedEffort']) ? (string) $a['estimatedEffort'] : null,
+            (bool) ($a['overdue'] ?? false)
         );
     }
 }

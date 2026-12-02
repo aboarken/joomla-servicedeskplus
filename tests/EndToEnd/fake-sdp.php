@@ -45,7 +45,7 @@ $seed = static fn (): array => [
             'milestones' => [['id' => '61', 'title' => 'Design MILESTONE-ONE', 'status' => ['name' => 'Open'], 'owner' => ['name' => 'API Technician'], 'scheduled_end_time' => $ms(5), 'project' => ['id' => '600'], 'priority' => ['name' => 'Low'], 'estimated_hours' => '16.5', 'description' => '<p>Plan the <script>alert(4)</script>network</p>',
                 'tasks' => [
                     ['id' => '6101', 'title' => 'Draw the plan MILESTONE-TASK-ONE', 'status' => ['name' => 'Closed'], 'associated_entity' => 'milestone'],
-                    ['id' => '6102', 'title' => 'Approve the plan MILESTONE-TASK-TWO', 'status' => ['name' => 'Open'], 'percentage_completion' => 50, 'associated_entity' => 'milestone'],
+                    ['id' => '6102', 'title' => 'Approve the plan MILESTONE-TASK-TWO', 'status' => ['name' => 'Open'], 'percentage_completion' => 50, 'associated_entity' => 'milestone', 'overdue' => true, 'estimated_effort' => ['display_value' => '0 Days 6 Hrs 30 Mins', 'days' => '0', 'hours' => '6', 'minutes' => '30']],
                 ],
             ], ['id' => '59', 'title' => 'Survey MILESTONE-EARLIER', 'status' => ['name' => 'Closed'], 'project' => ['id' => '600']]],
             'tasks' => [['id' => '6001', 'title' => 'Order switches PROJECT-TASK-ONE', 'type' => ['name' => 'Purchase'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'percentage_completion' => 20, 'estimated_effort' => ['display_value' => '1 Days 4 Hrs 0 Mins', 'days' => '1', 'hours' => '4', 'minutes' => '0']]],
@@ -60,9 +60,9 @@ $seed = static fn (): array => [
     // request id => tasks
     'tasks' => [
         '100' => [
-            ['id' => '4001', 'title' => 'Replace <i>screen</i> TASK-ONE', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'description' => 'TASK-INTERNAL-DESCRIPTION'],
-            ['id' => '4002', 'title' => 'Test the laptop TASK-TWO', 'type' => ['name' => 'Testing'], 'status' => ['name' => 'Closed']],
             ['id' => '4003', 'title' => 'DELETED-TASK', 'deleted' => true],
+            ['id' => '4002', 'title' => 'Test the laptop TASK-TWO', 'type' => ['name' => 'Testing'], 'status' => ['name' => 'Closed']],
+            ['id' => '4001', 'title' => 'Replace <i>screen</i> TASK-ONE', 'type' => ['name' => 'Implementation'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'description' => 'TASK-INTERNAL-DESCRIPTION'],
         ],
         '300' => [['id' => '4300', 'title' => 'MONA-PRIVATE-TASK', 'status' => ['name' => 'Open']]],
     ],

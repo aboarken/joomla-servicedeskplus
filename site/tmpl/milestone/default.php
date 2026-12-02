@@ -68,6 +68,34 @@ $m     = $item !== null ? $item->milestone : [];
             </dl>
         </section>
 
+        <?php
+        // Statistics of the milestone's tasks.
+        $total   = \count($item->tasks);
+        $done    = \count(array_filter($item->tasks, static fn ($t): bool => $t->isFinished()));
+        $overdue = \count(array_filter($item->tasks, static fn ($t): bool => $t->overdue));
+        $percent = isset($m['percent']) ? (int) $m['percent'] : null;
+        $cards   = [
+            ['COM_SERVICEDESKPLUS_PROJECT_PROGRESS', $percent !== null ? $percent . '%' : '—', 'blue', ($m['hours'] ?? null) !== null ? Text::sprintf('COM_SERVICEDESKPLUS_MILESTONE_STAT_HOURS', $this->escape((string) $m['hours'])) : ''],
+            ['COM_SERVICEDESKPLUS_TASKS', (string) $total, 'slate', ''],
+            ['COM_SERVICEDESKPLUS_MILESTONE_STAT_DONE', (string) $done, $done ? 'green' : 'muted', ''],
+            ['COM_SERVICEDESKPLUS_MILESTONE_STAT_OPEN', (string) ($total - $done), $total - $done ? 'amber' : 'muted', ''],
+            ['COM_SERVICEDESKPLUS_MILESTONE_STAT_OVERDUE', (string) $overdue, $overdue ? 'red' : 'muted', ''],
+        ];
+        ?>
+        <div class="sdp-tiles sdp-tiles--stats" role="list" aria-label="<?php echo $this->escape(Text::_('COM_SERVICEDESKPLUS_MILESTONE_STATS')); ?>">
+            <?php foreach ($cards as [$labelKey, $value, $tone, $sub]) : ?>
+                <div class="sdp-tile sdp-tone-<?php echo $tone; ?>" role="listitem">
+                    <div class="sdp-tile-main">
+                        <span class="sdp-tile-value"><?php echo $this->escape($value); ?></span>
+                        <span class="sdp-tile-label"><?php echo Text::_($labelKey); ?></span>
+                        <?php if ($sub !== '') : ?>
+                            <span class="sdp-tile-sub"><?php echo $sub; ?></span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
         <section class="sdp-panel">
             <div class="sdp-panel-head"><h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_DESCRIPTION'); ?></h2></div>
             <div class="sdp-panel-body sdp-text sdp-prose" data-sdp-expand data-sdp-more="<?php echo $this->escape(Text::_('COM_SERVICEDESKPLUS_SHOW_MORE')); ?>" data-sdp-less="<?php echo $this->escape(Text::_('COM_SERVICEDESKPLUS_SHOW_LESS')); ?>"><?php echo nl2br($this->escape($item->description !== '' ? $item->description : '—')); ?></div>

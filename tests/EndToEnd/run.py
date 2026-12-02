@@ -224,6 +224,7 @@ def main():
           html.find('sdp-request-tasks') > html.find('data-sdp-expand') > 0 and all(t in html for t in ['4001', 'TASK-ONE', 'Implementation', 'Tech Tom', '4002', 'Testing']) and '>Not assigned<' in html)
     check('site: task titles are escaped, deleted tasks and task descriptions are not shown',
           'Replace &lt;i&gt;screen&lt;/i&gt;' in html and 'DELETED-TASK' not in html and 'TASK-INTERNAL-DESCRIPTION' not in html)
+    check('site: tasks are listed by ID, smallest first', 0 < html.find('TASK-ONE') < html.find('TASK-TWO'))
     check('site: a long description gets Show more (expand.js)', 'expand.js' in html and 'data-sdp-more="Show more"' in html)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=102')
@@ -244,19 +245,25 @@ def main():
     check('site: the Completed filter shows completed projects only', 'PROJECT-ALI-OWNER' in html and 'PROJECT-ALI-MEMBER' not in html)
     status, html, _, _ = ali.request('/' + OPTION + '&view=project&id=600')
     check('site: the project page shows details, description, milestones, tasks and members', status == 200 and not php_problems(html)
-          and all(t in html for t in ['PRJ-600', 'Infrastructure', 'MILESTONE-ONE', 'PROJECT-TASK-ONE', 'Purchase', 'Project Manager', 'value="40"'])
+          and all(t in html for t in ['PRJ-600', 'Infrastructure', 'MILESTONE-ONE', 'Project Manager', 'value="40"'])
+          and 'PROJECT-TASK-ONE' not in html and 'sdp-request-tasks' not in html
           and '<script>alert(3)</script>' not in html and 'data-sdp-expand' in html, php_problems(html) or status)
     check('site: project members show their department and job title (escaped)', 'IT &lt;Services&gt;' in html and 'Network Engineer' in html and 'IT <Services>' not in html)
     check('site: estimated hours (project, milestones) and estimated effort (tasks) are shown when available',
-          all(t in html for t in ['Estimated hours', '120', '16.5', 'Estimated effort', '1 Days 4 Hrs 0 Mins']))
+          all(t in html for t in ['Estimated hours', '120', '16.5']))
+    check('site: the project page has statistics cards (progress, milestones, tasks, overdue, members)',
+          html.find('sdp-tiles--stats') > html.find('sdp-fields') > 0 and all(t in html for t in ['Project statistics', '120 estimated hours', 'Overdue tasks', '1 completed'])
+          and html.find('sdp-tiles--stats') < html.find('Milestones<'))
     check('site: milestones are listed by ID, smallest first', 0 < html.find('MILESTONE-EARLIER') < html.find('MILESTONE-ONE'))
     check('site: milestones link to their page and show progress from their tasks; tasks show progress',
-          'view=milestone&amp;project_id=600&amp;id=61' in html and '<progress class="sdp-progress" max="100" value="75">' in html
-          and '<progress class="sdp-progress" max="100" value="20">' in html)
+          'view=milestone&amp;project_id=600&amp;id=61' in html and '<progress class="sdp-progress" max="100" value="75">' in html)
     status, html, _, _ = ali.request('/' + OPTION + '&view=milestone&project_id=600&id=61')
     check('site: the milestone page shows its details, description, tasks and progress', status == 200 and not php_problems(html)
           and all(t in html for t in ['Milestone #61', 'MILESTONE-TASK-ONE', 'MILESTONE-TASK-TWO', 'value="75"', 'value="50"', 'value="100"', 'Low'])
           and '<script>alert(4)</script>' not in html and 'view=project&amp;id=600' in html, php_problems(html) or status)
+    check('site: the milestone page has statistics cards (progress, tasks, completed, open, overdue) and estimated effort',
+          'sdp-tiles--stats' in html and all(t in html for t in ['Completed tasks', 'Open tasks', 'Overdue tasks', '16.5 estimated hours', '0 Days 6 Hrs 30 Mins'])
+          and html.find('sdp-tiles--stats') < html.find('sdp-request-tasks'))
     status, html, _, _ = ali.request('/' + OPTION + '&view=milestone&project_id=602&id=62')
     check('site: a milestone of another user\'s project is a 404 (no IDOR)', status == 404 and 'SECRET-MILESTONE' not in html, status)
     status, html, _, _ = ali.request('/' + OPTION + '&view=milestone&project_id=601&id=62')
