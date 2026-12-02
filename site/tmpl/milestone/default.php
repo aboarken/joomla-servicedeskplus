@@ -50,6 +50,10 @@ $m     = $item !== null ? $item->milestone : [];
                 echo $field('COM_SERVICEDESKPLUS_TASK_OWNER', $text((string) ($m['owner'] ?? '')));
                 echo $field('COM_SERVICEDESKPLUS_PRIORITY', $plain($item->priority));
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_PROGRESS', Ui::progress(isset($m['percent']) ? (int) $m['percent'] : null));
+                if (($m['hours'] ?? null) !== null) {
+                    echo $field('COM_SERVICEDESKPLUS_ESTIMATED_HOURS', $this->escape((string) $m['hours']));
+                }
+
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_START', $date(isset($m['startAt']) ? (int) $m['startAt'] : null));
                 echo $field('COM_SERVICEDESKPLUS_PROJECT_END', $date(isset($m['endAt']) ? (int) $m['endAt'] : null));
 

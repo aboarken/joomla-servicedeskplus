@@ -3,6 +3,15 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.40.0] - 2026-12-02
+
+### Added
+- **Estimated hours** of projects and milestones (`estimated_hours`), on the project page (details and a Milestones column) and the milestone page, when ServiceDesk Plus has them.
+- **Estimated effort** of tasks (`estimated_effort`, as ServiceDesk Plus shows it, e.g. "1 Days 4 Hrs 0 Mins") as a column of every Tasks table, when any task has one.
+
+### Fixed
+- **Project page → Milestones:** ordered by the ID shown on the page, smallest first (41, 42, 43…). 1.39.1 sorted by ServiceDesk Plus's internal ID, which can run the other way round from the milestone number shown.
+
 ## [1.39.1] - 2026-12-02
 
 ### Changed

@@ -41,8 +41,14 @@ final class ProjectServiceTest extends SdpTestCase
                 '/api/v3/projects/2/members' => $members('900'),
                 '/api/v3/projects/3/members' => $members('502'),
                 '/api/v3/projects/3'                 => FakeTransport::json(['project' => ['id' => '3', 'title' => 'Other', 'owner' => ['id' => '502'], 'description' => 'secret']]),
-                '/api/v3/projects/1'                 => FakeTransport::json(['project' => ['id' => '1', 'title' => 'Member', 'owner' => ['id' => '900', 'name' => 'Tom'], 'type' => ['name' => 'Maintenance'], 'description' => '<p>Plan &amp; build</p>']]),
-                '/api/v3/projects/1/milestones'      => FakeTransport::json(['milestones' => [['id' => '100', 'title' => 'Launch'], ['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Open']], ['id' => '12', 'deleted' => true], ['id' => '9', 'title' => 'Kick-off']]]),
+                '/api/v3/projects/1'                 => FakeTransport::json(['project' => ['id' => '1', 'title' => 'Member', 'owner' => ['id' => '900', 'name' => 'Tom'], 'type' => ['name' => 'Maintenance'], 'estimated_hours' => '45.50', 'description' => '<p>Plan &amp; build</p>']]),
+                '/api/v3/projects/1/milestones'      => FakeTransport::json(['milestones' => [
+                    // The display IDs run the other way round from the internal IDs: the shown ones count.
+                    ['id' => '9', 'display_id' => '45', 'title' => 'Launch'],
+                    ['id' => '11', 'display_id' => '42', 'title' => 'Design', 'status' => ['name' => 'Open'], 'estimated_hours' => '12'],
+                    ['id' => '12', 'deleted' => true],
+                    ['id' => '100', 'display_id' => '41', 'title' => 'Kick-off'],
+                ]]),
                 '/api/v3/projects/1/milestones/11'   => FakeTransport::json(['milestone' => ['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Open'], 'project' => ['id' => '1'], 'description' => 'Draw it']]),
                 '/api/v3/projects/3/milestones/31'   => FakeTransport::json(['milestone' => ['id' => '31', 'title' => 'Secret', 'project' => ['id' => '3']]]),
                 '/api/v3/projects/1/milestones/11/tasks' => FakeTransport::json(['tasks' => [
@@ -92,8 +98,10 @@ final class ProjectServiceTest extends SdpTestCase
 
         self::assertSame('Plan & build', $detail->description);
         self::assertSame('Maintenance', $detail->project->type);
-        // By ID, smallest first.
-        self::assertSame(['Kick-off', 'Design', 'Launch'], array_column($detail->milestones, 'title'));
+        self::assertSame('45.5', $detail->project->estimatedHours);
+        self::assertSame(['12', null, null], [$detail->milestones[1]['hours'], $detail->milestones[0]['hours'], $detail->milestones[2]['hours']]);
+        // By the ID shown, smallest first.
+        self::assertSame(['41', '42', '45'], array_column($detail->milestones, 'id'));
         // No percentage from ServiceDesk Plus: the average of its tasks (100 % closed, 50 %).
         self::assertSame(75, $detail->milestones[1]['percent']);
         self::assertSame('11', $detail->milestones[1]['sdpId']);

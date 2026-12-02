@@ -247,6 +247,9 @@ def main():
           and all(t in html for t in ['PRJ-600', 'Infrastructure', 'MILESTONE-ONE', 'PROJECT-TASK-ONE', 'Purchase', 'Project Manager', 'value="40"'])
           and '<script>alert(3)</script>' not in html and 'data-sdp-expand' in html, php_problems(html) or status)
     check('site: project members show their department and job title (escaped)', 'IT &lt;Services&gt;' in html and 'Network Engineer' in html and 'IT <Services>' not in html)
+    check('site: estimated hours (project, milestones) and estimated effort (tasks) are shown when available',
+          all(t in html for t in ['Estimated hours', '120', '16.5', 'Estimated effort', '1 Days 4 Hrs 0 Mins']))
+    check('site: milestones are listed by ID, smallest first', 0 < html.find('MILESTONE-EARLIER') < html.find('MILESTONE-ONE'))
     check('site: milestones link to their page and show progress from their tasks; tasks show progress',
           'view=milestone&amp;project_id=600&amp;id=61' in html and '<progress class="sdp-progress" max="100" value="75">' in html
           and '<progress class="sdp-progress" max="100" value="20">' in html)

@@ -37,18 +37,18 @@ $seed = static fn (): array => [
     ],
     // project id => project; members, milestones and tasks are read from their own paths
     'projects' => [
-        '600' => ['id' => '600', 'display_id' => ['display_value' => 'PRJ-600'], 'title' => 'Network <b>upgrade</b> PROJECT-ALI-MEMBER', 'owner' => ['id' => '900', 'name' => 'API Technician'], 'status' => ['name' => 'In Progress'], 'priority' => ['name' => 'High'], 'type' => ['name' => 'Infrastructure'], 'percentage_completion' => '40', 'scheduled_start_time' => $ms(20), 'scheduled_end_time' => $ms(-30), 'description' => '<p>Replace the core <script>alert(3)</script>switches</p>',
+        '600' => ['id' => '600', 'display_id' => ['display_value' => 'PRJ-600'], 'title' => 'Network <b>upgrade</b> PROJECT-ALI-MEMBER', 'owner' => ['id' => '900', 'name' => 'API Technician'], 'status' => ['name' => 'In Progress'], 'priority' => ['name' => 'High'], 'type' => ['name' => 'Infrastructure'], 'percentage_completion' => '40', 'estimated_hours' => '120.00', 'scheduled_start_time' => $ms(20), 'scheduled_end_time' => $ms(-30), 'description' => '<p>Replace the core <script>alert(3)</script>switches</p>',
             'members' => [
                 ['id' => '1', 'is_active' => true, 'user' => ['id' => '501', 'name' => 'Ali Requester', 'department' => ['id' => '7', 'name' => 'IT <Services>'], 'jobtitle' => 'Network Engineer'], 'role' => ['name' => 'Project Member']],
                 ['id' => '2', 'is_active' => true, 'user' => ['id' => '900', 'name' => 'API Technician', 'department' => null, 'jobtitle' => null], 'role' => ['name' => 'Project Manager']],
             ],
-            'milestones' => [['id' => '61', 'title' => 'Design MILESTONE-ONE', 'status' => ['name' => 'Open'], 'owner' => ['name' => 'API Technician'], 'scheduled_end_time' => $ms(5), 'project' => ['id' => '600'], 'priority' => ['name' => 'Low'], 'description' => '<p>Plan the <script>alert(4)</script>network</p>',
+            'milestones' => [['id' => '61', 'title' => 'Design MILESTONE-ONE', 'status' => ['name' => 'Open'], 'owner' => ['name' => 'API Technician'], 'scheduled_end_time' => $ms(5), 'project' => ['id' => '600'], 'priority' => ['name' => 'Low'], 'estimated_hours' => '16.5', 'description' => '<p>Plan the <script>alert(4)</script>network</p>',
                 'tasks' => [
                     ['id' => '6101', 'title' => 'Draw the plan MILESTONE-TASK-ONE', 'status' => ['name' => 'Closed'], 'associated_entity' => 'milestone'],
                     ['id' => '6102', 'title' => 'Approve the plan MILESTONE-TASK-TWO', 'status' => ['name' => 'Open'], 'percentage_completion' => 50, 'associated_entity' => 'milestone'],
                 ],
-            ]],
-            'tasks' => [['id' => '6001', 'title' => 'Order switches PROJECT-TASK-ONE', 'type' => ['name' => 'Purchase'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'percentage_completion' => 20]],
+            ], ['id' => '59', 'title' => 'Survey MILESTONE-EARLIER', 'status' => ['name' => 'Closed'], 'project' => ['id' => '600']]],
+            'tasks' => [['id' => '6001', 'title' => 'Order switches PROJECT-TASK-ONE', 'type' => ['name' => 'Purchase'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open'], 'percentage_completion' => 20, 'estimated_effort' => ['display_value' => '1 Days 4 Hrs 0 Mins', 'days' => '1', 'hours' => '4', 'minutes' => '0']]],
         ],
         '601' => ['id' => '601', 'title' => 'Website refresh PROJECT-ALI-OWNER', 'owner' => ['id' => '501', 'name' => 'Ali Requester'], 'status' => ['name' => 'Completed'], 'percentage_completion' => 100, 'scheduled_end_time' => $ms(3)],
         '602' => ['id' => '602', 'title' => 'Payroll PROJECT-SECRET-OTHER', 'owner' => ['id' => '502', 'name' => 'Mona Other'], 'status' => ['name' => 'Open'], 'description' => 'SECRET-PROJECT-DATA',

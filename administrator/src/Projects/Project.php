@@ -34,7 +34,8 @@ final class Project
         public readonly ?int $actualStartAt,
         public readonly ?int $actualEndAt,
         public readonly ?int $percent,
-        public readonly array $myRoles
+        public readonly array $myRoles,
+        public readonly ?string $estimatedHours = null
     ) {
     }
 
@@ -72,7 +73,8 @@ final class Project
             SdpFields::timestamp($p, 'actual_start_time'),
             SdpFields::timestamp($p, 'actual_end_time'),
             SdpFields::percent($p) ?? SdpFields::percent($p, 'percent_completion'),
-            $myRoles
+            $myRoles,
+            SdpFields::hours($p, 'estimated_hours')
         );
     }
 
@@ -100,7 +102,8 @@ final class Project
             $int('actualStartAt'),
             $int('actualEndAt'),
             $int('percent'),
-            array_values(array_map('strval', (array) ($a['myRoles'] ?? [])))
+            array_values(array_map('strval', (array) ($a['myRoles'] ?? []))),
+            isset($a['estimatedHours']) ? (string) $a['estimatedHours'] : null
         );
     }
 }
