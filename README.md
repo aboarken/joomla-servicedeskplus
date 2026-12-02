@@ -21,7 +21,7 @@ By integrating Joomla with ServiceDesk Plus, organizations can offer a unified p
   - *Open Requests by Category:* a donut of the user's open and on-hold requests over every category (most requests first, then *No category*), with the total in the middle and a legend of names, counts and shares; neighbouring slices always have different colours.
   - *Open Requests by Age:* a donut of open and on-hold requests created under 1 week, 1–4 weeks, 1–3 months and over 3 months ago, from light gold (newest) to deep red (oldest), with the total in the middle.
   - *Open Requests by Priority:* a bar graph, one bar per priority with its count; a priority always keeps its place (Low, Normal, Medium, High, Urgent, Critical, others alphabetically) and its colour.
-- **My Requests block:** Open, On Hold, Resolved and Closed tiles, each with its incident and service request count. *Open* includes requests that are Assigned or In Progress. Resolved and closed requests are counted by ServiceDesk Plus without reading them.
+- **My Requests block:** Open, On Hold, Resolved, Closed and Canceled tiles, each with its incident and service request count. *Open* includes requests that are Assigned or In Progress. Resolved, closed and canceled requests are counted by ServiceDesk Plus without reading them.
 - **My Requests, My Approvals, My Loans** cards, after the charts in the same two-per-row grid:
   - *My Requests:* open and on-hold service requests and incidents with totals. Only open and on-hold requests are read from ServiceDesk Plus (up to 500 of each), so the Dashboard stays fast for users with many closed requests.
   - *My Approvals:* waiting approvals by type, approved by me and rejected by me (decisions made through the portal).

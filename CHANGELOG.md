@@ -3,6 +3,14 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.36.0] - 2026-12-02
+
+### Added
+- **"Canceled" request status.**
+  - It is in the default status list. On update, it is added to a site's list right after "Closed" (or at the end) when the list has neither "Canceled" nor "Cancelled".
+  - The My Requests status filter offers it. Canceled requests show in red on every page, and are not part of the default view (Open, Assigned, In Progress).
+- **Dashboard:** a **Canceled** tile in *My Requests*, counted by ServiceDesk Plus like Resolved and Closed, with its incident and service split. It takes the whole row and opens My Requests filtered on Canceled.
+
 ## [1.35.1] - 2026-11-29
 
 ### Fixed

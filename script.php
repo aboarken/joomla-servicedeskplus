@@ -217,9 +217,10 @@ return new class () implements ServiceProviderInterface {
                 }
 
                 /**
-                 * 1.35.0: "Assigned" and "In Progress" join the status filter of an existing site,
-                 * right after "Open", when they are not in it yet. A list the administrator
-                 * emptied (all statuses only) or that has no "Open" is left as it is.
+                 * Statuses added to the status filter of an existing site when they are not in it
+                 * yet: 1.35.0 "Assigned" and "In Progress" (right after "Open"), 1.36.0 "Canceled"
+                 * (right after "Closed", else at the end). A list the administrator emptied (all
+                 * statuses only) is left as it is; Assigned and In Progress need an "Open".
                  */
                 private function addWorkingStatuses(DatabaseInterface $db): void
                 {
@@ -234,23 +235,31 @@ return new class () implements ServiceProviderInterface {
                             return;
                         }
 
-                        $list  = array_values(array_filter(array_map('trim', explode(',', $stored)), static fn (string $s): bool => $s !== ''));
-                        $lower = array_map('mb_strtolower', $list);
-                        $open  = array_search('open', $lower, true);
+                        $list    = array_values(array_filter(array_map('trim', explode(',', $stored)), static fn (string $s): bool => $s !== ''));
+                        $before  = $list;
+                        $missing = static fn (array $names) => array_values(array_filter(
+                            $names,
+                            static fn (string $s): bool => !\in_array(mb_strtolower($s), array_map('mb_strtolower', $list), true)
+                        ));
 
-                        if ($open === false) {
+                        $open = array_search('open', array_map('mb_strtolower', $list), true);
+
+                        if ($open !== false && ($add = $missing(['Assigned', 'In Progress'])) !== []) {
+                            array_splice($list, $open + 1, 0, $add);
+                        }
+
+                        $hasCanceled = array_intersect(array_map('mb_strtolower', $list), ['canceled', 'cancelled']) !== [];
+
+                        if (!$hasCanceled) {
+                            $closed = array_search('closed', array_map('mb_strtolower', $list), true);
+                            array_splice($list, $closed === false ? \count($list) : $closed + 1, 0, ['Canceled']);
+                        }
+
+                        if ($list === $before) {
                             return;
                         }
 
-                        $add = array_values(array_filter(['Assigned', 'In Progress'], static fn (string $s): bool => !\in_array(mb_strtolower($s), $lower, true)));
-
-                        if ($add === []) {
-                            return;
-                        }
-
-                        array_splice($list, $open + 1, 0, $add);
-                        $value = implode(',', $list);
-
+                        $value  = implode(',', $list);
                         $update = $db->createQuery()
                             ->update($db->quoteName('#__sdp_settings'))
                             ->set($db->quoteName('value') . ' = :value')
