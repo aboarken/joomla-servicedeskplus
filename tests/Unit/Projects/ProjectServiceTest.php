@@ -42,7 +42,7 @@ final class ProjectServiceTest extends SdpTestCase
                 '/api/v3/projects/3/members' => $members('502'),
                 '/api/v3/projects/3'                 => FakeTransport::json(['project' => ['id' => '3', 'title' => 'Other', 'owner' => ['id' => '502'], 'description' => 'secret']]),
                 '/api/v3/projects/1'                 => FakeTransport::json(['project' => ['id' => '1', 'title' => 'Member', 'owner' => ['id' => '900', 'name' => 'Tom'], 'type' => ['name' => 'Maintenance'], 'description' => '<p>Plan &amp; build</p>']]),
-                '/api/v3/projects/1/milestones'      => FakeTransport::json(['milestones' => [['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Open']], ['id' => '12', 'deleted' => true]]]),
+                '/api/v3/projects/1/milestones'      => FakeTransport::json(['milestones' => [['id' => '100', 'title' => 'Launch'], ['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Open']], ['id' => '12', 'deleted' => true], ['id' => '9', 'title' => 'Kick-off']]]),
                 '/api/v3/projects/1/milestones/11'   => FakeTransport::json(['milestone' => ['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Open'], 'project' => ['id' => '1'], 'description' => 'Draw it']]),
                 '/api/v3/projects/3/milestones/31'   => FakeTransport::json(['milestone' => ['id' => '31', 'title' => 'Secret', 'project' => ['id' => '3']]]),
                 '/api/v3/projects/1/milestones/11/tasks' => FakeTransport::json(['tasks' => [
@@ -92,10 +92,11 @@ final class ProjectServiceTest extends SdpTestCase
 
         self::assertSame('Plan & build', $detail->description);
         self::assertSame('Maintenance', $detail->project->type);
-        self::assertSame(['Design'], array_column($detail->milestones, 'title'));
+        // By ID, smallest first.
+        self::assertSame(['Kick-off', 'Design', 'Launch'], array_column($detail->milestones, 'title'));
         // No percentage from ServiceDesk Plus: the average of its tasks (100 % closed, 50 %).
-        self::assertSame(75, $detail->milestones[0]['percent']);
-        self::assertSame('11', $detail->milestones[0]['sdpId']);
+        self::assertSame(75, $detail->milestones[1]['percent']);
+        self::assertSame('11', $detail->milestones[1]['sdpId']);
         self::assertSame('Purchase', $detail->tasks[0]->type);
         self::assertSame([
             ['name' => 'User 501', 'roles' => 'Role of 501', 'department' => 'IT', 'jobTitle' => 'Engineer'],
