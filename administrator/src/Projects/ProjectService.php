@@ -24,7 +24,7 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Support\SdpFields;
  * My Projects: the ServiceDesk Plus projects the user owns or is a member of, read-only.
  *
  * Access follows ServiceDesk Plus: a project is shown only when the user's ServiceDesk Plus
- * account is its owner or is listed in its members (GET /api/v3/projects/{id}/project_members),
+ * account is its owner or is listed in its members (GET /api/v3/projects/{id}/members),
  * with the roles ServiceDesk Plus gives them there. Every project page checks this again; for any
  * other project the answer is "not found", the same as for a project that does not exist.
  */
@@ -37,12 +37,12 @@ final class ProjectService
     public const ROLE_OWNER = 'Owner';
 
     /** Bump when Project or ProjectDetail change shape, so older cache entries are ignored. */
-    private const CACHE_VERSION = 'v1';
+    private const CACHE_VERSION = 'v2';
 
     private const FATAL = [SdpException::NETWORK, SdpException::AUTH, SdpException::NOT_CONFIGURED];
 
-    /** Keys of a member row that may hold the member (they differ between builds). */
-    private const MEMBER_KEYS = ['member', 'user', 'technician', 'project_member'];
+    /** Keys of a member row that may hold the member: "user" in the API documentation. */
+    private const MEMBER_KEYS = ['user', 'member', 'technician'];
 
     /**
      * @param  \Closure(): SdpClient  $clientFactory
@@ -76,7 +76,7 @@ final class ProjectService
             static fn (array $p): bool => (bool) preg_match('/^[1-9][0-9]{0,19}$/', SdpFields::string($p, 'id'))
                 && !filter_var($p['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN)
         ));
-        $members = $client->getProjectPartMany(array_map(static fn (array $p): string => SdpFields::string($p, 'id'), $rows), 'project_members');
+        $members = $client->getProjectPartMany(array_map(static fn (array $p): string => SdpFields::string($p, 'id'), $rows), 'members');
         $mine    = [];
 
         foreach ($rows as $row) {
@@ -139,7 +139,7 @@ final class ProjectService
             throw $e;
         }
 
-        $members = $this->part($client, $projectId, 'project_members');
+        $members = $this->part($client, $projectId, 'members');
         $roles   = $this->rolesOf($project, $members, $identity->sdpUserId());
 
         if ($roles === null) {
@@ -257,7 +257,9 @@ final class ProjectService
      */
     private function memberOf(array $row): ?array
     {
-        if (filter_var($row['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+        // Members that were removed or made inactive in the project no longer count.
+        if (filter_var($row['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN)
+            || (isset($row['is_active']) && !filter_var($row['is_active'], FILTER_VALIDATE_BOOLEAN))) {
             return null;
         }
 

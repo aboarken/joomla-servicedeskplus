@@ -275,8 +275,9 @@ final class SdpClient
     }
 
     /**
-     * GET /api/v3/projects/{id}/{part} for one project, where part is project_members, milestones
-     * or tasks (one page of at most 100).
+     * GET /api/v3/projects/{id}/{part} for one project, where part is members ("View all project
+     * members": each with user and role), milestones or tasks (the project's own and its
+     * milestones' tasks); one page of at most 100.
      *
      * @return list<array<string, mixed>>
      */
@@ -314,7 +315,7 @@ final class SdpClient
 
     private static function projectPart(string $part): string
     {
-        if (!\in_array($part, ['project_members', 'milestones', 'tasks'], true)) {
+        if (!\in_array($part, ['members', 'milestones', 'tasks'], true)) {
             throw new \InvalidArgumentException('Unknown project part');
         }
 

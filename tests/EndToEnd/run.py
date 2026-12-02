@@ -233,6 +233,9 @@ def main():
 
     # --- My Projects: only projects the user owns or is a member of -----------------------------
     status, html, _, _ = ali.request('/' + OPTION + '&view=projects')
+    check('site: My Projects shows active projects by default', status == 200 and 'PROJECT-ALI-MEMBER' in html and 'PROJECT-ALI-OWNER' not in html, status)
+    status, html, _, _ = ali.request('/' + OPTION + '&view=projects&show=all')
+    check('site: My Projects lists newest first by ID', 0 < html.find('PROJECT-ALI-OWNER') < html.find('PROJECT-ALI-MEMBER'))
     check('site: My Projects lists the projects the user is a member of or owns, with their role', status == 200 and not php_problems(html)
           and 'PROJECT-ALI-MEMBER' in html and 'PROJECT-ALI-OWNER' in html and 'Project Member' in html and '>Owner<' in html, php_problems(html) or status)
     check('site: My Projects hides projects the user is not a member of', 'PROJECT-SECRET-OTHER' not in html)

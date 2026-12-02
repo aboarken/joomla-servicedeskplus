@@ -37,17 +37,17 @@ $seed = static fn (): array => [
     ],
     // project id => project; members, milestones and tasks are read from their own paths
     'projects' => [
-        '600' => ['id' => '600', 'display_id' => ['display_value' => 'PRJ-600'], 'title' => 'Network <b>upgrade</b> PROJECT-ALI-MEMBER', 'owner' => ['id' => '900', 'name' => 'API Technician'], 'status' => ['name' => 'In Progress'], 'priority' => ['name' => 'High'], 'project_type' => ['name' => 'Infrastructure'], 'percentage_completion' => '40', 'scheduled_start_time' => $ms(20), 'scheduled_end_time' => $ms(-30), 'description' => '<p>Replace the core <script>alert(3)</script>switches</p>',
+        '600' => ['id' => '600', 'display_id' => ['display_value' => 'PRJ-600'], 'title' => 'Network <b>upgrade</b> PROJECT-ALI-MEMBER', 'owner' => ['id' => '900', 'name' => 'API Technician'], 'status' => ['name' => 'In Progress'], 'priority' => ['name' => 'High'], 'type' => ['name' => 'Infrastructure'], 'percentage_completion' => '40', 'scheduled_start_time' => $ms(20), 'scheduled_end_time' => $ms(-30), 'description' => '<p>Replace the core <script>alert(3)</script>switches</p>',
             'members' => [
-                ['id' => '1', 'member' => ['id' => '501', 'name' => 'Ali Requester'], 'roles' => [['name' => 'Project Member']]],
-                ['id' => '2', 'member' => ['id' => '900', 'name' => 'API Technician'], 'roles' => [['name' => 'Project Manager']]],
+                ['id' => '1', 'is_active' => true, 'user' => ['id' => '501', 'name' => 'Ali Requester'], 'role' => ['name' => 'Project Member']],
+                ['id' => '2', 'is_active' => true, 'user' => ['id' => '900', 'name' => 'API Technician'], 'role' => ['name' => 'Project Manager']],
             ],
             'milestones' => [['id' => '61', 'title' => 'Design MILESTONE-ONE', 'status' => ['name' => 'Closed'], 'owner' => ['name' => 'API Technician'], 'scheduled_end_time' => $ms(5)]],
             'tasks' => [['id' => '6001', 'title' => 'Order switches PROJECT-TASK-ONE', 'type' => ['name' => 'Purchase'], 'owner' => ['name' => 'Tech Tom'], 'status' => ['name' => 'Open']]],
         ],
         '601' => ['id' => '601', 'title' => 'Website refresh PROJECT-ALI-OWNER', 'owner' => ['id' => '501', 'name' => 'Ali Requester'], 'status' => ['name' => 'Completed'], 'percentage_completion' => 100, 'scheduled_end_time' => $ms(3)],
         '602' => ['id' => '602', 'title' => 'Payroll PROJECT-SECRET-OTHER', 'owner' => ['id' => '502', 'name' => 'Mona Other'], 'status' => ['name' => 'Open'], 'description' => 'SECRET-PROJECT-DATA',
-            'members' => [['id' => '3', 'member' => ['id' => '502', 'name' => 'Mona Other'], 'roles' => [['name' => 'Project Member']]]],
+            'members' => [['id' => '3', 'is_active' => true, 'user' => ['id' => '502', 'name' => 'Mona Other'], 'role' => ['name' => 'Project Member']]],
             'tasks' => [['id' => '6201', 'title' => 'SECRET-PROJECT-TASK']],
         ],
     ],
@@ -321,7 +321,7 @@ if ($seg[0] === 'projects') {
         $send(['project' => $part($state['projects'][$id])]);
     }
 
-    $field = ['project_members' => 'members', 'milestones' => 'milestones', 'tasks' => 'tasks'][$sub] ?? null;
+    $field = ['members' => 'members', 'milestones' => 'milestones', 'tasks' => 'tasks'][$sub] ?? null;
 
     // A project without members answers "not found", as some builds do.
     if ($field === null || !isset($state['projects'][$id][$field])) {

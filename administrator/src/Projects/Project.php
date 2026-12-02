@@ -60,7 +60,8 @@ final class Project
             SdpFields::name($p, 'status'),
             SdpFields::name($p, 'owner'),
             SdpFields::name($p, 'priority'),
-            SdpFields::name($p, 'project_type'),
+            // "type" in the API documentation; "project_type" in some builds.
+            SdpFields::name($p, 'type') !== '' ? SdpFields::name($p, 'type') : SdpFields::name($p, 'project_type'),
             SdpFields::timestamp($p, 'scheduled_start_time'),
             SdpFields::timestamp($p, 'scheduled_end_time'),
             SdpFields::timestamp($p, 'actual_start_time'),

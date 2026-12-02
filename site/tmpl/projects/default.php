@@ -25,11 +25,12 @@ $roles = fn (array $r): string => $r === [] ? '—' : $this->escape(implode(', '
     $r
 )));
 $shows = [
-    'all'    => ['COM_SERVICEDESKPLUS_PROJECTS_SHOW_ALL', 'slate'],
     'active' => ['COM_SERVICEDESKPLUS_PROJECTS_SHOW_ACTIVE', 'blue'],
+    'all'    => ['COM_SERVICEDESKPLUS_PROJECTS_SHOW_ALL', 'slate'],
     'done'   => ['COM_SERVICEDESKPLUS_PROJECTS_SHOW_DONE', 'green'],
 ];
 $sorts = [
+    'id_desc'    => 'COM_SERVICEDESKPLUS_PROJECTS_SORT_ID_DESC',
     'end_asc'    => 'COM_SERVICEDESKPLUS_PROJECTS_SORT_END_ASC',
     'start_desc' => 'COM_SERVICEDESKPLUS_PROJECTS_SORT_START_DESC',
     'title_asc'  => 'COM_SERVICEDESKPLUS_PROJECTS_SORT_TITLE_ASC',

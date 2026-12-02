@@ -20,17 +20,17 @@ use SdpPortal\Component\ServiceDeskPlus\Site\View\ListPageTrait;
 use SdpPortal\Component\ServiceDeskPlus\Site\View\MenuPageTrait;
 
 /**
- * My Projects: the user's ServiceDesk Plus projects with search, "Show" (all, active, completed),
- * sort and pages, like the other lists.
+ * My Projects: the user's ServiceDesk Plus projects with search, "Show" (active by default, all,
+ * completed), sort (newest first by ID by default) and pages, like the other lists.
  */
 final class HtmlView extends BaseHtmlView
 {
     use MenuPageTrait;
     use ListPageTrait;
 
-    public const SHOWS = ['all', 'active', 'done'];
+    public const SHOWS = ['active', 'all', 'done'];
 
-    public const SORTS = ['end_asc', 'start_desc', 'title_asc'];
+    public const SORTS = ['id_desc', 'end_asc', 'start_desc', 'title_asc'];
 
     /** @var list<Project> Projects of the current page */
     public array $items = [];
@@ -70,7 +70,9 @@ final class HtmlView extends BaseHtmlView
                 'start_desc' => [$b->startAt ?? 0, $b->title] <=> [$a->startAt ?? 0, $a->title],
                 'title_asc'  => strnatcasecmp($a->title, $b->title),
                 // Projects without an end date last.
-                default      => [$a->endAt ?? PHP_INT_MAX, $a->title] <=> [$b->endAt ?? PHP_INT_MAX, $b->title],
+                'end_asc'    => [$a->endAt ?? PHP_INT_MAX, $a->title] <=> [$b->endAt ?? PHP_INT_MAX, $b->title],
+                // Newest first: ServiceDesk Plus IDs grow with each new project.
+                default      => [\strlen($b->id), $b->id] <=> [\strlen($a->id), $a->id],
             });
 
             $this->items = $this->pageOf($items);
@@ -90,7 +92,7 @@ final class HtmlView extends BaseHtmlView
     /** Link to this list with the current filters and a different page. */
     public function pageUrl(int $page): string
     {
-        return $this->listUrl('projects', $page, 'all', 'end_asc');
+        return $this->listUrl('projects', $page, 'active', 'id_desc');
     }
 
     /** Link to the list with the current search and sort, and the given "Show". */
@@ -98,8 +100,8 @@ final class HtmlView extends BaseHtmlView
     {
         $params = array_filter([
             'search' => $this->search,
-            'show'   => $show !== 'all' ? $show : '',
-            'sort'   => $this->sort !== 'end_asc' ? $this->sort : '',
+            'show'   => $show !== 'active' ? $show : '',
+            'sort'   => $this->sort !== 'id_desc' ? $this->sort : '',
         ], static fn (string $v): bool => $v !== '');
 
         return Route::_('index.php?option=com_servicedeskplus&view=projects' . ($params !== [] ? '&' . http_build_query($params) : ''));
