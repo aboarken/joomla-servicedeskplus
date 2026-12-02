@@ -3,10 +3,15 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.37.1] - 2026-12-02
+
+### Fixed
+- **Dashboard → My Requests:** the seven tiles keep four in a row, then three, on a phone too. Before, a screen 480 px wide or less showed them two per row. On a phone the tiles are only made more compact (smaller padding and text).
+
 ## [1.37.0] - 2026-12-02
 
 ### Changed
-- **Dashboard → My Requests: seven tiles.** Open, Assigned and In Progress each have their own tile, with their incident and service counts and a link to My Requests filtered on that status. The rows are Open, Assigned, In Progress and On Hold, then Resolved, Closed and Canceled, four per row and all the same size (two per row on a phone).
+- **Dashboard → My Requests: seven tiles.** Open, Assigned and In Progress each have their own tile, with their incident and service counts and a link to My Requests filtered on that status. The rows are Open, Assigned, In Progress and On Hold, then Resolved, Closed and Canceled, four per row and all the same size.
   - With only one of these statuses in the status filter, a single Open tile counts them all, as before.
   - The *Open requests* card at the top still counts the three together.
 - **My Requests:** the status filter option that shows Open, Assigned and In Progress together is named **Not Completed**.
