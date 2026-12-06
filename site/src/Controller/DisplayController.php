@@ -126,7 +126,7 @@ final class DisplayController extends BaseController
         $document->addScriptOptions('com_servicedeskplus.refresh', [
             'url'   => $part->toString(['path', 'query']),
             'page'  => $page->toString(['path', 'query']),
-            'since' => HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $since), Text::_('DATE_FORMAT_LC2')),
+            'since' => HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $since), 'Y-m-d H:i'),
         ]);
 
         // Without JavaScript nothing would replace the older results: reload the page for current

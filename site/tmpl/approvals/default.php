@@ -18,7 +18,7 @@ use SdpPortal\Component\ServiceDeskPlus\Site\View\Ui;
 // Layouts from the component, unless the site template overrides them (html/layouts/com_servicedeskplus).
 $layoutOptions = ['component' => 'com_servicedeskplus', 'client' => 0];
 
-$date  = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), Text::_('DATE_FORMAT_LC5')) : '—';
+$date  = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), 'Y-m-d H:i') : '—';
 $shows = [
     'pending'  => 'COM_SERVICEDESKPLUS_APPROVALS_SHOW_PENDING',
     'approved' => 'COM_SERVICEDESKPLUS_APPROVALS_SHOW_APPROVED',
@@ -174,7 +174,7 @@ $isPending = $this->show === 'pending';
                                 <td><?php echo Ui::badge(Text::_(ApprovalModule::labelKey($hModule)), 'purple'); ?></td>
                                 <td><?php echo Ui::badge(Text::_($decision[0]), $decision[1]); ?></td>
                                 <td><?php echo Ui::badge(Text::_($result[0]), $result[1]); ?></td>
-                                <td class="sdp-nowrap"><?php echo HTMLHelper::_('date', $h['created'], Text::_('DATE_FORMAT_LC5')); ?></td>
+                                <td class="sdp-nowrap"><?php echo HTMLHelper::_('date', $h['created'], 'Y-m-d H:i'); ?></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>

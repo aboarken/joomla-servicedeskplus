@@ -17,7 +17,7 @@ use SdpPortal\Component\ServiceDeskPlus\Site\View\Ui;
 // Layouts from the component, unless the site template overrides them (html/layouts/com_servicedeskplus).
 $layoutOptions = ['component' => 'com_servicedeskplus', 'client' => 0];
 
-$date = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), Text::_('DATE_FORMAT_LC2')) : '—';
+$date = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), 'Y-m-d H:i') : '—';
 $item = $this->item;
 // Lookup fields that SDP leaves empty are shown the same way: "Not assigned".
 $text  = fn (string $v): string => $this->escape($v !== '' ? $v : Text::_('COM_SERVICEDESKPLUS_UNASSIGNED'));

@@ -77,8 +77,8 @@ $badge = [
                     <td><?php echo $this->escape($item->email); ?></td>
                     <td><span class="badge <?php echo $badge[$item->status] ?? 'bg-secondary'; ?>"><?php echo Text::_('COM_SERVICEDESKPLUS_STATUS_' . strtoupper($item->status)); ?></span></td>
                     <td><?php echo Text::_('COM_SERVICEDESKPLUS_SOURCE_' . strtoupper($item->source)); ?></td>
-                    <td><?php echo $item->matched_at ? HTMLHelper::_('date', $item->matched_at, Text::_('DATE_FORMAT_LC5')) : '—'; ?></td>
-                    <td><?php echo HTMLHelper::_('date', $item->checked_at, Text::_('DATE_FORMAT_LC5')); ?></td>
+                    <td><?php echo $item->matched_at ? HTMLHelper::_('date', $item->matched_at, 'Y-m-d H:i') : '—'; ?></td>
+                    <td><?php echo HTMLHelper::_('date', $item->checked_at, 'Y-m-d H:i'); ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

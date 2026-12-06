@@ -82,7 +82,7 @@ $detail = function (array $row) use ($e): string {
                             <dt class="col-sm-5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_TIME'); ?></dt>
                             <dd class="col-sm-7"><?php echo (int) $conn['ms']; ?> ms</dd>
                             <dt class="col-sm-5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_CHECKED_ON'); ?></dt>
-                            <dd class="col-sm-7"><?php echo HTMLHelper::_('date', (int) $run['at'], Text::_('DATE_FORMAT_LC6')); ?></dd>
+                            <dd class="col-sm-7"><?php echo HTMLHelper::_('date', (int) $run['at'], 'Y-m-d H:i:s'); ?></dd>
                         </dl>
                     </div>
                 </section>

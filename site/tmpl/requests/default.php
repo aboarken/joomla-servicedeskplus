@@ -15,7 +15,7 @@ use SdpPortal\Component\ServiceDeskPlus\Site\View\Ui;
 /** @var \SdpPortal\Component\ServiceDeskPlus\Site\View\Requests\HtmlView $this */
 
 $q      = $this->query;
-$date   = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), Text::_('DATE_FORMAT_LC5')) : '—';
+$date   = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), 'Y-m-d H:i') : '—';
 $sorts  = [
     'created_desc' => 'COM_SERVICEDESKPLUS_SORT_CREATED_DESC',
     'created_asc'  => 'COM_SERVICEDESKPLUS_SORT_CREATED_ASC',
