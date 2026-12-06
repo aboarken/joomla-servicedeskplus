@@ -23,7 +23,7 @@ final class PurchaseOrderInfo
     public const MAX_ITEMS = 100;
 
     /**
-     * @param  list<array{0: string, 1: string}>  $fields  language key of the label, value (empty ones left out)
+     * @param  list<array{0: string, 1: string, 2?: ?int}>  $fields  language key of the label, value (empty ones left out), and for dates the time stamp
      * @param  list<array{name: string, description: string, quantity: string, price: string, total: string}>  $items
      * @param  list<array{0: string, 1: string}>  $totals  language key of the label, amount
      * @param  string  $currency  symbol or code, '' when unknown
@@ -45,10 +45,13 @@ final class PurchaseOrderInfo
         $currency = \is_array($po['currency'] ?? null) ? $po['currency'] : [];
         $symbol   = mb_substr(SdpFields::string($currency, 'symbol') ?: SdpFields::string($currency, 'code'), 0, 10);
         $text     = static fn (string $key): string => mb_substr(HtmlText::toPlain(SdpFields::name($po, $key)), 0, 2000);
-        $date     = static function (string $key) use ($po): string {
+        // Dates keep ServiceDesk Plus's time stamp, so the page shows them as YYYY-MM-DD in the
+        // user's time zone; its own display text (which may use slashes) is only a fallback.
+        $date     = static function (string $labelKey, string $key) use ($po): array {
             $value = $po[$key] ?? null;
+            $text  = \is_array($value) && \is_scalar($value['display_value'] ?? null) ? mb_substr(trim((string) $value['display_value']), 0, 60) : '';
 
-            return \is_array($value) && \is_scalar($value['display_value'] ?? null) ? mb_substr(trim((string) $value['display_value']), 0, 60) : '';
+            return [$labelKey, $text, SdpFields::timestamp($po, $key)];
         };
 
         $fields = array_values(array_filter([
@@ -56,12 +59,12 @@ final class PurchaseOrderInfo
             ['COM_SERVICEDESKPLUS_PO_VENDOR', $text('vendor')],
             ['COM_SERVICEDESKPLUS_PO_REQUESTED_BY', $text('requested_by')],
             ['COM_SERVICEDESKPLUS_PO_OWNER', $text('owner')],
-            ['COM_SERVICEDESKPLUS_PO_CREATED', $date('created_date')],
-            ['COM_SERVICEDESKPLUS_PO_REQUIRED', $date('required_date')],
+            $date('COM_SERVICEDESKPLUS_PO_CREATED', 'created_date'),
+            $date('COM_SERVICEDESKPLUS_PO_REQUIRED', 'required_date'),
             ['COM_SERVICEDESKPLUS_PO_COST_CENTER', $text('cost_center')],
             ['COM_SERVICEDESKPLUS_PO_GL_CODE', $text('gl_code')],
             ['COM_SERVICEDESKPLUS_PO_SHIPPING_ADDRESS', $text('shipping_address')],
-        ], static fn (array $f): bool => $f[1] !== ''));
+        ], static fn (array $f): bool => $f[1] !== '' || ($f[2] ?? null) !== null));
 
         $items = [];
 

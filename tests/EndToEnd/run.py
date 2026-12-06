@@ -220,6 +220,8 @@ def main():
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=100')
     check('site: the request page shows the description as text', status == 200 and 'dark' in html and '<script>alert(1)</script>' not in html and not php_problems(html), php_problems(html) or status)
     check('site: the conversation shows notes for the requester only', 'VISIBLE-NOTE' in html and 'INTERNAL-TECH-NOTE' not in html)
+    check('site: dates are shown as YYYY-MM-DD (with HH:MM), never with slashes',
+          re.search(r'\b20\d\d-\d\d-\d\d \d\d:\d\d\b', text(html)) is not None and re.search(r'\b\d{1,4}/\d{1,2}/\d{1,4}\b', text(html)) is None)
     check('site: the request page lists the tasks under the description (ID, title, type, owner, status)',
           html.find('sdp-request-tasks') > html.find('data-sdp-expand') > 0 and all(t in html for t in ['4001', 'TASK-ONE', 'Implementation', 'Tech Tom', '4002', 'Testing']) and '>Not assigned<' in html)
     check('site: task titles are escaped, deleted tasks and task descriptions are not shown',

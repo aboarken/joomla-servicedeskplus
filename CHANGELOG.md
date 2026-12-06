@@ -3,6 +3,11 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.41.1] - 2026-12-06
+
+### Changed
+- **Dates** on every portal and administrator page are shown as `YYYY-MM-DD` (with `HH:MM` where a time is shown), whatever date formats the site language uses, so no date uses slashes. Purchase order dates (created, required) are formatted from ServiceDesk Plus's time stamp instead of its display text.
+
 ## [1.41.0] - 2026-12-02
 
 ### Added

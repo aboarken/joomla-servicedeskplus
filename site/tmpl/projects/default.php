@@ -18,7 +18,7 @@ use SdpPortal\Component\ServiceDeskPlus\Site\View\Ui;
 // Layouts from the component, unless the site template overrides them (html/layouts/com_servicedeskplus).
 $layoutOptions = ['component' => 'com_servicedeskplus', 'client' => 0];
 
-$date  = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), Text::_('DATE_FORMAT_LC4')) : '—';
+$date  = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), 'Y-m-d') : '—';
 $text  = fn (string $v): string => $v !== '' ? $this->escape($v) : '—';
 $roles = fn (array $r): string => $r === [] ? '—' : $this->escape(implode(', ', array_map(
     static fn (string $role): string => $role === ProjectService::ROLE_OWNER ? Text::_('COM_SERVICEDESKPLUS_PROJECT_ROLE_OWNER') : $role,

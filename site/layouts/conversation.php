@@ -16,7 +16,7 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\ConversationEntry
 /** @var array{entries: list<ConversationEntry>} $displayData */
 $entries = $displayData['entries'] ?? [];
 $esc     = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$date    = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), Text::_('DATE_FORMAT_LC2')) : '';
+$date    = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), 'Y-m-d H:i') : '';
 ?>
 <section class="sdp-panel sdp-conversation">
     <div class="sdp-panel-head">

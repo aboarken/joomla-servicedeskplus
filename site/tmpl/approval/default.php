@@ -19,7 +19,7 @@ use SdpPortal\Component\ServiceDeskPlus\Site\View\Ui;
 // Layouts from the component, unless the site template overrides them (html/layouts/com_servicedeskplus).
 $layoutOptions = ['component' => 'com_servicedeskplus', 'client' => 0];
 
-$date  = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), Text::_('DATE_FORMAT_LC2')) : '—';
+$date  = static fn (?int $ts): string => $ts ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $ts), 'Y-m-d H:i') : '—';
 $item  = $this->item;
 $field = static fn (string $labelKey, string $html): string => '<div><dt>' . Text::_($labelKey) . '</dt><dd>' . $html . '</dd></div>';
 ?>
@@ -72,8 +72,12 @@ $field = static fn (string $labelKey, string $html): string => '<div><dt>' . Tex
                 <section class="sdp-panel">
                     <div class="sdp-panel-head"><h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_PO_INFO'); ?></h2></div>
                     <dl class="sdp-fields">
-                        <?php foreach ($po->fields as [$labelKey, $value]) :
-                            echo $field($labelKey, nl2br($this->escape($value)));
+                        <?php foreach ($po->fields as $poField) :
+                            [$labelKey, $value] = $poField;
+                            $ts = $poField[2] ?? null;
+                            echo $field($labelKey, $ts !== null
+                                ? HTMLHelper::_('date', gmdate('Y-m-d H:i:s', (int) $ts), 'Y-m-d')
+                                : nl2br($this->escape($value)));
                         endforeach; ?>
                     </dl>
                 </section>
