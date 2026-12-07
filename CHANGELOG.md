@@ -3,6 +3,17 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.42.0] - 2026-12-07
+
+### Added
+- **Dark mode** for every portal page (Dashboard, My Requests and request pages, New Request, My Approvals and approval pages with the attachment popup, My Loans, Announcements, My Projects, project and milestone pages).
+  - The portal turns dark when the page around it is dark: `media/js/theme.js` measures the template's background behind the portal and sets `data-sdp-theme="dark"` or `"light"` on `<html>`. This works with any template that has a dark mode, including templates that follow the visitor's system setting. Without JavaScript, a template's `data-bs-theme="dark"` (Bootstrap 5.3) turns it dark.
+  - On a light template the portal stays light, also when the visitor's system is dark (Joomla's Cassiopeia has no dark mode), and a template that sets `data-bs-theme="dark"` without darkening its page keeps a light portal.
+  - All colours in `portal.css` are design tokens; the dark palette only redefines them (cards, borders, text, links, buttons, inputs, badges and tones, tiles and statistics cards, charts, progress bars, notices, tooltips). Body text, links and badge text meet WCAG AA (4.5:1) in dark mode. `color-scheme` is set, so native controls (selects, file buttons, scrollbars) match.
+
+### Changed
+- Light mode is unchanged: screenshots of all 13 portal pages at desktop and phone width are pixel-identical to 1.41.1.
+
 ## [1.41.1] - 2026-12-06
 
 ### Changed

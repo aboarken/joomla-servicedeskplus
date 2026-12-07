@@ -54,7 +54,7 @@ final class HtmlView extends BaseHtmlView
 
         $this->getDocument()->setMetaData('robots', 'noindex, nofollow');
         $this->getDocument()->getWebAssetManager()->getRegistry()->addExtensionRegistryFile('com_servicedeskplus');
-        $this->getDocument()->getWebAssetManager()->useStyle('com_servicedeskplus.portal')->useScript('com_servicedeskplus.expand');
+        $this->getDocument()->getWebAssetManager()->useStyle('com_servicedeskplus.portal')->useScript('com_servicedeskplus.theme')->useScript('com_servicedeskplus.expand');
 
         parent::display($tpl);
     }

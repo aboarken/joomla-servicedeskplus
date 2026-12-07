@@ -7,6 +7,7 @@
  * the same on any site template. Fonts and link colours still come from the template.
  */
 .com-servicedeskplus {
+  color-scheme: light;
   --sdp-primary: #17426f;
   --sdp-primary-hover: #0f2f51;
   --sdp-card-bg: var(--bs-body-bg, #fff);
@@ -17,6 +18,31 @@
   --sdp-card-shadow-hover: 0 8px 20px rgba(16, 24, 40, 0.1);
   --sdp-text-muted: #4b5563;
   --sdp-focus: 0 0 0 3px rgba(23, 66, 111, 0.2);
+  /* Text in the portal's blue (links, back links, values); the same blue as buttons in light mode. */
+  --sdp-link: var(--sdp-primary);
+  --sdp-btn-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+  --sdp-btn-green: #15803d;
+  --sdp-btn-green-hover: #166534;
+  --sdp-btn-red: #dc2626;
+  --sdp-btn-red-hover: #b91c1c;
+  --sdp-ghost-text: #374151;
+  --sdp-ghost-border: #d1d5db;
+  --sdp-ghost-hover-text: #111827;
+  --sdp-ghost-hover-bg: #f3f4f6;
+  --sdp-ghost-hover-border: #9ca3af;
+  --sdp-input-border: #d1d5db;
+  --sdp-danger: #dc2626;
+  --sdp-tip-text: #fff;
+  --sdp-tip-bg: #111827;
+  --sdp-chart-track: #f1f5f9;
+  --sdp-note-text: #17426f;
+  --sdp-note-bg: #eef4fb;
+  --sdp-warn-text: #92400e;
+  --sdp-warn-bg: #fffbeb;
+  --sdp-ok-text: #166534;
+  --sdp-ok-bg: #ecfdf3;
+  --sdp-err-text: #991b1b;
+  --sdp-err-bg: #fef2f2;
 }
 
 /* Tones: --sdp-tone is the strong colour, --sdp-tone-soft its light background. */
@@ -67,7 +93,7 @@
   padding: 0.4rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--sdp-primary);
+  color: var(--sdp-link);
   text-decoration: none;
   background: var(--sdp-card-bg);
   border: 1px solid var(--sdp-card-border);
@@ -77,7 +103,7 @@
 
 .com-servicedeskplus .sdp-back:hover,
 .com-servicedeskplus .sdp-back:focus-visible {
-  color: var(--sdp-primary);
+  color: var(--sdp-link);
   text-decoration: none;
   background: var(--sdp-card-hover);
 }
@@ -100,7 +126,7 @@
   background: var(--sdp-primary);
   border: 1px solid var(--sdp-primary);
   border-radius: 0.5rem;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--sdp-btn-shadow);
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -113,7 +139,7 @@
 }
 
 .com-servicedeskplus .sdp-btn:focus-visible {
-  outline: 2px solid var(--sdp-primary);
+  outline: 2px solid var(--sdp-link);
   outline-offset: 2px;
   box-shadow: var(--sdp-focus);
 }
@@ -123,27 +149,27 @@
   opacity: 0.65;
 }
 
-.com-servicedeskplus .sdp-btn--green { background: #15803d; border-color: #15803d; }
+.com-servicedeskplus .sdp-btn--green { background: var(--sdp-btn-green); border-color: var(--sdp-btn-green); }
 
 .com-servicedeskplus .sdp-btn--green:hover,
-.com-servicedeskplus .sdp-btn--green:focus-visible { background: #166534; border-color: #166534; }
+.com-servicedeskplus .sdp-btn--green:focus-visible { background: var(--sdp-btn-green-hover); border-color: var(--sdp-btn-green-hover); }
 
-.com-servicedeskplus .sdp-btn--red { background: #dc2626; border-color: #dc2626; }
+.com-servicedeskplus .sdp-btn--red { background: var(--sdp-btn-red); border-color: var(--sdp-btn-red); }
 
 .com-servicedeskplus .sdp-btn--red:hover,
-.com-servicedeskplus .sdp-btn--red:focus-visible { background: #b91c1c; border-color: #b91c1c; }
+.com-servicedeskplus .sdp-btn--red:focus-visible { background: var(--sdp-btn-red-hover); border-color: var(--sdp-btn-red-hover); }
 
 .com-servicedeskplus .sdp-btn--ghost {
-  color: #374151;
+  color: var(--sdp-ghost-text);
   background: var(--sdp-card-bg);
-  border-color: #d1d5db;
+  border-color: var(--sdp-ghost-border);
 }
 
 .com-servicedeskplus .sdp-btn--ghost:hover,
 .com-servicedeskplus .sdp-btn--ghost:focus-visible {
-  color: #111827;
-  background: #f3f4f6;
-  border-color: #9ca3af;
+  color: var(--sdp-ghost-hover-text);
+  background: var(--sdp-ghost-hover-bg);
+  border-color: var(--sdp-ghost-hover-border);
 }
 
 /*
@@ -209,7 +235,7 @@
   line-height: 1.5;
   color: inherit;
   background-color: var(--sdp-card-bg);
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--sdp-input-border);
   border-radius: 0.5rem;
   box-shadow: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -421,7 +447,7 @@
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--sdp-primary);
+  color: var(--sdp-link);
   cursor: pointer;
   background: var(--sdp-card-bg);
   border: 1px solid var(--sdp-card-border);
@@ -505,7 +531,7 @@
 
 /* Overdue loan row: red edge */
 .com-servicedeskplus .sdp-table tr.sdp-overdue > :first-child {
-  box-shadow: inset 4px 0 0 #dc2626;
+  box-shadow: inset 4px 0 0 var(--sdp-danger);
 }
 
 .com-servicedeskplus .sdp-id {
@@ -819,7 +845,7 @@
   padding: 0.4rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--sdp-primary);
+  color: var(--sdp-link);
   text-decoration: none;
   background: var(--sdp-card-bg);
   border: 1px solid var(--sdp-card-border);
@@ -878,7 +904,7 @@
 }
 
 .com-servicedeskplus .sdp-profile .sdp-panel-title {
-  color: var(--sdp-primary);
+  color: var(--sdp-link);
 }
 
 .com-servicedeskplus .sdp-profile-list {
@@ -907,7 +933,7 @@
   font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.35;
-  color: var(--sdp-primary);
+  color: var(--sdp-link);
   overflow-wrap: anywhere;
 }
 
@@ -1092,7 +1118,7 @@
 }
 
 .com-servicedeskplus .sdp-donut-track {
-  stroke: #f1f5f9;
+  stroke: var(--sdp-chart-track);
 }
 
 .com-servicedeskplus .sdp-donut-slice {
@@ -1167,11 +1193,11 @@
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.3;
-  color: #fff;
+  color: var(--sdp-tip-text);
   white-space: nowrap;
   pointer-events: none;
   content: attr(data-sdp-tip);
-  background: #111827;
+  background: var(--sdp-tip-bg);
   border-radius: 0.375rem;
   transform: translateX(-50%);
 }
@@ -1181,14 +1207,14 @@
   margin: 0 0 1rem;
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
-  color: #17426f;
-  background: #eef4fb;
+  color: var(--sdp-note-text);
+  background: var(--sdp-note-bg);
   border-radius: 0.5rem;
 }
 
 .com-servicedeskplus .sdp-refresh-note--error {
-  color: #92400e;
-  background: #fffbeb;
+  color: var(--sdp-warn-text);
+  background: var(--sdp-warn-bg);
 }
 
 /* Result messages (e.g. of an approval decision), above the page title */
@@ -1197,18 +1223,18 @@
 }
 
 .com-servicedeskplus .sdp-message--success {
-  color: #166534;
-  background: #ecfdf3;
+  color: var(--sdp-ok-text);
+  background: var(--sdp-ok-bg);
 }
 
 .com-servicedeskplus .sdp-message--warning {
-  color: #92400e;
-  background: #fffbeb;
+  color: var(--sdp-warn-text);
+  background: var(--sdp-warn-bg);
 }
 
 .com-servicedeskplus .sdp-message--error {
-  color: #991b1b;
-  background: #fef2f2;
+  color: var(--sdp-err-text);
+  background: var(--sdp-err-bg);
 }
 
 .com-servicedeskplus[aria-busy="true"] .sdp-refresh-note:not(.sdp-message)::before {
@@ -1279,7 +1305,7 @@
 /* Attachments of an approval */
 .com-servicedeskplus .sdp-muted { color: var(--sdp-text-muted); }
 .com-servicedeskplus .sdp-attachments { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-.com-servicedeskplus .sdp-attachments a { color: var(--sdp-primary); font-weight: 600; overflow-wrap: anywhere; }
+.com-servicedeskplus .sdp-attachments a { color: var(--sdp-link); font-weight: 600; overflow-wrap: anywhere; }
 
 /* Purchase order items on the approval page */
 .com-servicedeskplus .sdp-table th.sdp-num,
@@ -1294,14 +1320,21 @@
 
 /* Attachment popup (images and PDF): media/js/preview.js. The dialog is added to <body>. */
 dialog.sdp-preview {
+  --sdp-dialog-bg: #fff;
+  --sdp-dialog-line: #e5e7eb;
+  --sdp-dialog-hover: #f3f4f6;
+  --sdp-dialog-link: #17426f;
+  --sdp-dialog-shadow: 0 20px 50px rgb(0 0 0 / 30%);
+  color-scheme: light;
   width: min(960px, 96vw);
   height: min(86vh, 900px);
   padding: 0;
   overflow: hidden;
-  background: #fff;
+  color: inherit;
+  background: var(--sdp-dialog-bg);
   border: 0;
   border-radius: 0.75rem;
-  box-shadow: 0 20px 50px rgb(0 0 0 / 30%);
+  box-shadow: var(--sdp-dialog-shadow);
 }
 
 dialog.sdp-preview[open] {
@@ -1320,7 +1353,7 @@ dialog.sdp-preview .sdp-preview-head {
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--sdp-dialog-line);
 }
 
 dialog.sdp-preview .sdp-preview-title {
@@ -1343,17 +1376,17 @@ dialog.sdp-preview .sdp-back {
   font: inherit;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #17426f;
+  color: var(--sdp-dialog-link);
   text-decoration: none;
   cursor: pointer;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--sdp-dialog-bg);
+  border: 1px solid var(--sdp-dialog-line);
   border-radius: 0.5rem;
 }
 
 dialog.sdp-preview .sdp-back:hover,
 dialog.sdp-preview .sdp-back:focus-visible {
-  background: #f3f4f6;
+  background: var(--sdp-dialog-hover);
 }
 
 dialog.sdp-preview .sdp-preview-body {
@@ -1363,7 +1396,7 @@ dialog.sdp-preview .sdp-preview-body {
   justify-content: center;
   min-height: 0;
   overflow: auto;
-  background: #f3f4f6;
+  background: var(--sdp-dialog-hover);
 }
 
 dialog.sdp-preview .sdp-preview-body img {
@@ -1449,13 +1482,13 @@ dialog.sdp-preview .sdp-preview-body iframe {
 }
 
 .com-servicedeskplus .sdp-table-wrap:focus-visible {
-  outline: 2px solid var(--sdp-primary);
+  outline: 2px solid var(--sdp-link);
   outline-offset: -2px;
 }
 
 /* Right-to-left pages (e.g. Arabic): what logical properties cannot turn around. */
 [dir="rtl"] .com-servicedeskplus select.sdp-input { background-position: left 0.75rem center; }
-[dir="rtl"] .com-servicedeskplus .sdp-table tr.sdp-overdue > :first-child { box-shadow: inset -4px 0 0 #dc2626; }
+[dir="rtl"] .com-servicedeskplus .sdp-table tr.sdp-overdue > :first-child { box-shadow: inset -4px 0 0 var(--sdp-danger); }
 [dir="rtl"] .com-servicedeskplus .sdp-arrow { display: inline-block; transform: scaleX(-1); }
 
 /* Letter spacing breaks joined (cursive) scripts such as Arabic. */
@@ -1496,3 +1529,113 @@ dialog.sdp-preview .sdp-preview-body iframe {
 .com-servicedeskplus .sdp-h-80 { height: 80%; } .com-servicedeskplus .sdp-h-81 { height: 81%; } .com-servicedeskplus .sdp-h-82 { height: 82%; } .com-servicedeskplus .sdp-h-83 { height: 83%; } .com-servicedeskplus .sdp-h-84 { height: 84%; } .com-servicedeskplus .sdp-h-85 { height: 85%; } .com-servicedeskplus .sdp-h-86 { height: 86%; } .com-servicedeskplus .sdp-h-87 { height: 87%; } .com-servicedeskplus .sdp-h-88 { height: 88%; } .com-servicedeskplus .sdp-h-89 { height: 89%; }
 .com-servicedeskplus .sdp-h-90 { height: 90%; } .com-servicedeskplus .sdp-h-91 { height: 91%; } .com-servicedeskplus .sdp-h-92 { height: 92%; } .com-servicedeskplus .sdp-h-93 { height: 93%; } .com-servicedeskplus .sdp-h-94 { height: 94%; } .com-servicedeskplus .sdp-h-95 { height: 95%; } .com-servicedeskplus .sdp-h-96 { height: 96%; } .com-servicedeskplus .sdp-h-97 { height: 97%; } .com-servicedeskplus .sdp-h-98 { height: 98%; } .com-servicedeskplus .sdp-h-99 { height: 99%; }
 .com-servicedeskplus .sdp-h-100 { height: 100%; }
+
+/*
+ * Dark mode
+ * ---------
+ * The portal turns dark when the page around it is dark. media/js/theme.js measures the
+ * template's background behind the portal and sets data-sdp-theme="dark" or "light" on <html>;
+ * that decides. Without JavaScript, the site template's data-bs-theme="dark" (Bootstrap 5.3, on
+ * <html> or an ancestor) turns it dark.
+ * On a light template the portal stays light, also when the visitor's system is dark: Joomla's
+ * Cassiopeia has no dark mode, and dark cards on its white page would not be readable. Templates
+ * with a dark mode of their own (including ones that follow the system setting) are measured as
+ * dark, whatever attribute they use.
+ * Only tokens change here (plus links and progress bars); light mode is exactly as before.
+ */
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus {
+  color-scheme: dark;
+  color: var(--sdp-text);
+  --sdp-text: #e6e9ee;
+  --sdp-primary: #2d6cb0;
+  --sdp-primary-hover: #245b98;
+  --sdp-link: #8bb8ee;
+  --sdp-link-hover: #b3d1f5;
+  --sdp-card-bg: #1c2128;
+  --sdp-card-border: #363d47;
+  --sdp-card-line: #2c323b;
+  --sdp-card-hover: #232930;
+  --sdp-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --sdp-card-shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.5);
+  --sdp-text-muted: #a7b1be;
+  --sdp-focus: 0 0 0 3px rgba(139, 184, 238, 0.35);
+  --sdp-btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sdp-ghost-text: #d6dbe2;
+  --sdp-ghost-border: #4b5563;
+  --sdp-ghost-hover-text: #f3f4f6;
+  --sdp-ghost-hover-bg: #2a3038;
+  --sdp-ghost-hover-border: #6b7280;
+  --sdp-input-border: #4b5563;
+  --sdp-danger: #f87171;
+  --sdp-tip-text: #111827;
+  --sdp-tip-bg: #e5e7eb;
+  --sdp-chart-track: #2c333d;
+  --sdp-chart-grid: #3a414b;
+  --sdp-series-none: #6b7280;
+  --sdp-cat-none: #6b7280;
+  --sdp-cat-other: #64748b;
+  --sdp-note-text: #a9cdf5;
+  --sdp-note-bg: #1d2b3d;
+  --sdp-warn-text: #fcd34d;
+  --sdp-warn-bg: #3a2a10;
+  --sdp-ok-text: #86efac;
+  --sdp-ok-bg: #12301f;
+  --sdp-err-text: #fca5a5;
+  --sdp-err-bg: #3b1618;
+}
+
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-tone-blue { --sdp-tone: #8bb8ee; --sdp-tone-soft: #1d2b3d; }
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-tone-amber { --sdp-tone: #fbbf24; --sdp-tone-soft: #352812; }
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-tone-purple { --sdp-tone: #c4b5fd; --sdp-tone-soft: #2a2443; }
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-tone-green { --sdp-tone: #6ee7a0; --sdp-tone-soft: #13301f; }
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-tone-red { --sdp-tone: #fca5a5; --sdp-tone-soft: #3a1719; }
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-tone-teal { --sdp-tone: #5eead4; --sdp-tone-soft: #0f2e2b; }
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-tone-slate { --sdp-tone: #cbd5e1; --sdp-tone-soft: #262d36; }
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-tone-muted { --sdp-tone: #aab4c0; --sdp-tone-soft: #252a31; }
+
+/*
+ * Plain links (request numbers, subjects, "View all") take the template's link colour, which is
+ * made for light pages. In dark mode they use the portal's light blue. :where() keeps this rule
+ * weaker than the portal's own link styles (tiles, cards, buttons, badges).
+ */
+:where(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus a {
+  color: var(--sdp-link);
+}
+
+:where(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus a:hover {
+  color: var(--sdp-link-hover);
+}
+
+/* Progress bars: the browser's own track stays white in dark mode, so draw them in the tokens. */
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-progress {
+  appearance: none;
+  background: var(--sdp-chart-track);
+  border: 0;
+  border-radius: 999px;
+}
+
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-progress::-webkit-progress-bar {
+  background: var(--sdp-chart-track);
+  border-radius: 999px;
+}
+
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-progress::-webkit-progress-value {
+  background: var(--sdp-link);
+  border-radius: 999px;
+}
+
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-progress::-moz-progress-bar {
+  background: var(--sdp-link);
+  border-radius: 999px;
+}
+
+/* Attachment popup: it is added to <body>, outside the portal, so it gets its own dark tokens. */
+:is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) dialog.sdp-preview {
+  color-scheme: dark;
+  color: #e6e9ee;
+  --sdp-dialog-bg: #1c2128;
+  --sdp-dialog-line: #363d47;
+  --sdp-dialog-hover: #232930;
+  --sdp-dialog-link: #8bb8ee;
+  --sdp-dialog-shadow: 0 20px 50px rgb(0 0 0 / 60%);
+}

@@ -218,6 +218,11 @@ def main():
     check('site: the Canceled filter shows only canceled requests, in red', 'CANCELED-ONE' in html and 'CLOSED-ONE' not in html and 'sdp-tone-red">Canceled<' in html)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=100')
+    check('site: portal pages load the dark-mode script (theme.js) with the stylesheet, and no style attributes',
+          'com_servicedeskplus/js/theme.js' in html and 'com_servicedeskplus/css/portal.css' in html and ' style="' not in html.split('com-servicedeskplus', 1)[-1])
+    _, css, _, _ = ali.request('/media/com_servicedeskplus/css/portal.css')
+    check('site: portal.css has the dark palette (data-bs-theme and measured data-sdp-theme) and color-scheme',
+          'html[data-sdp-theme="dark"]' in css and '[data-bs-theme="dark"]' in css and 'color-scheme: dark' in css and 'color-scheme: light' in css)
     check('site: the request page shows the description as text', status == 200 and 'dark' in html and '<script>alert(1)</script>' not in html and not php_problems(html), php_problems(html) or status)
     check('site: the conversation shows notes for the requester only', 'VISIBLE-NOTE' in html and 'INTERNAL-TECH-NOTE' not in html)
     check('site: dates are shown as YYYY-MM-DD (with HH:MM), never with slashes',
