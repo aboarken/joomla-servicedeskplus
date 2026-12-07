@@ -61,7 +61,7 @@ final class HtmlView extends BaseHtmlView
         $document->setMetaData('robots', 'noindex, nofollow');
         $wa = $document->getWebAssetManager();
         $wa->getRegistry()->addExtensionRegistryFile('com_servicedeskplus');
-        $wa->useStyle('com_servicedeskplus.portal')
+        $wa->useStyle('com_servicedeskplus.portal')->useScript('com_servicedeskplus.theme')
             ->useScript('com_servicedeskplus.submit-once')
             ->useScript('com_servicedeskplus.preview')
             ->useScript('com_servicedeskplus.expand');
