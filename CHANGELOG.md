@@ -3,6 +3,16 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.43.0] - 2026-12-07
+
+### Added
+- **Integration Settings → System → Dark mode**, the colours of the portal pages:
+  - *Follow the site template* (default, as in 1.42.0): dark when the template shows a dark page, light otherwise.
+  - *Follow the visitor's device setting*: dark when the visitor's device or browser is set to dark (`prefers-color-scheme`), also on a light template.
+  - *Always light* / *Always dark*: the same for everyone.
+  - When the portal's colours differ from the template's page (for example *Always dark* on Cassiopeia), the portal gets a background of its own (`data-sdp-surface` on `<html>`), so its titles and text stay readable.
+  - The choice reaches `media/js/theme.js` as the script option `com_servicedeskplus.theme`. Without JavaScript, only the template's `data-bs-theme="dark"` applies, as before.
+
 ## [1.42.0] - 2026-12-07
 
 ### Added

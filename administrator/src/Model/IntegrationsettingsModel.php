@@ -120,6 +120,7 @@ final class IntegrationsettingsModel extends FormModel
             'rate_decide_per_hour' => (string) max(1, min(1000, (int) ($filtered['rate_decide_per_hour'] ?? 30))),
             'request_statuses'     => implode(',', Settings::parseList((string) ($filtered['request_statuses'] ?? ''))),
             'auto_approve_matches' => ((string) ($filtered['auto_approve_matches'] ?? '1')) === '0' ? '0' : '1',
+            'dark_mode'            => \in_array((string) ($filtered['dark_mode'] ?? ''), Settings::DARK_MODES, true) ? (string) $filtered['dark_mode'] : Settings::DARK_MODES[0],
         ];
 
         $approvalEmail = trim((string) ($filtered['approval_account_email'] ?? ''));

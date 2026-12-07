@@ -99,6 +99,11 @@ final class DisplayController extends BaseController
             $this->input->set('layout', $identity->status === UserMapping::STATUS_PENDING ? 'pending' : 'default');
         }
 
+        // Dark mode setting for media/js/theme.js (Integration Settings → System → Dark mode).
+        $this->app->getDocument()->addScriptOptions('com_servicedeskplus.theme', [
+            'mode' => $this->sdpComponent()->getSettingsRepository()->load()->darkMode(),
+        ]);
+
         // Never cached: every page is per user.
         $result = parent::display(false, $urlparams);
         $since  = $cache->staleSince();

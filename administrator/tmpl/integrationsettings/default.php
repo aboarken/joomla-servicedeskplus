@@ -81,6 +81,11 @@ $secretLabel = match ($this->secretSource) {
         <?php echo $this->form->renderFieldset('limits'); ?>
     </fieldset>
 
+    <fieldset class="options-form">
+        <legend><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_SYSTEM'); ?></legend>
+        <?php echo $this->form->renderFieldset('system'); ?>
+    </fieldset>
+
     <input type="hidden" name="task" value="">
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
