@@ -3,6 +3,12 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.43.1] - 2026-12-09
+
+### Changed
+- **Dashboard card titles:** *Open Requests by Category*, *by Age* and *by Priority* are now *My Requests by Category*, *My Requests by Age* and *My Requests by Priority*; the *My Requests* card is now *My Requests by Status*.
+- The note "Open, Assigned, In Progress and On Hold requests." is removed from the three chart cards. The charts still count the same requests (the open ones), as the "open" total in each donut shows.
+
 ## [1.43.0] - 2026-12-07
 
 ### Added

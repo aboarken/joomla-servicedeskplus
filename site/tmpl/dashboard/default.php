@@ -174,7 +174,6 @@ $tiles = $this->requestTiles();
             <section class="sdp-panel sdp-chart" aria-labelledby="sdp-chart-category">
                 <?php echo str_replace('<h2 class="sdp-panel-title">', '<h2 class="sdp-panel-title" id="sdp-chart-category">', $panelHead(Text::_('COM_SERVICEDESKPLUS_CHART_CATEGORY_TITLE'))); ?>
                 <div class="sdp-panel-body">
-                    <p class="sdp-chart-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_ACTIVE_NOTE'); ?></p>
                     <?php if ($catTotal === 0) : ?>
                         <p class="sdp-empty"><?php echo Text::_($r->category === [] ? 'COM_SERVICEDESKPLUS_CHART_CATEGORY_PENDING' : 'COM_SERVICEDESKPLUS_CHART_EMPTY'); ?></p>
                     <?php else : ?>
@@ -220,7 +219,6 @@ $tiles = $this->requestTiles();
             <section class="sdp-panel sdp-chart" aria-labelledby="sdp-chart-age">
                 <?php echo str_replace('<h2 class="sdp-panel-title">', '<h2 class="sdp-panel-title" id="sdp-chart-age">', $panelHead(Text::_('COM_SERVICEDESKPLUS_CHART_AGE_TITLE'))); ?>
                 <div class="sdp-panel-body">
-                    <p class="sdp-chart-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_ACTIVE_NOTE'); ?></p>
                     <?php if ($ageTotal === 0) : ?>
                         <p class="sdp-empty"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_EMPTY'); ?></p>
                     <?php else : ?>
@@ -269,7 +267,6 @@ $tiles = $this->requestTiles();
             <section class="sdp-panel sdp-chart" aria-labelledby="sdp-chart-priority">
                 <?php echo str_replace('<h2 class="sdp-panel-title">', '<h2 class="sdp-panel-title" id="sdp-chart-priority">', $panelHead(Text::_('COM_SERVICEDESKPLUS_CHART_PRIORITY_TITLE'))); ?>
                 <div class="sdp-panel-body">
-                    <p class="sdp-chart-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_ACTIVE_NOTE'); ?></p>
                     <?php if ($priorityTotal === 0) : ?>
                         <p class="sdp-empty"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_EMPTY'); ?></p>
                     <?php else : ?>

@@ -317,7 +317,7 @@ def main():
                   list(tiles) == ['Open', 'Assigned', 'In Progress', 'On Hold', 'Resolved', 'Closed', 'Canceled'] and 'sdp-tiles--four' in html, tiles)
             check('site: Assigned and In Progress are counted on their own tiles', tiles.get('Assigned') == 1 and tiles.get('In Progress') == 1, tiles)
             check('site: each open tile links to its own status', 'status=Assigned' in html and 'status=In%20Progress' in html)
-            check('site: the charts say which statuses they count', 'Open, Assigned, In Progress and On Hold requests.' in html)
+            check('site: the dashboard cards are titled My Requests by Category, Age, Priority and Status, without the status note', all(t in html for t in ['My Requests by Category', 'My Requests by Age', 'My Requests by Priority', 'My Requests by Status']) and 'Open, Assigned, In Progress and On Hold requests.' not in html and 'Open Requests by' not in html)
             m = re.search(r'sdp-tile-value">(\d+)</span>\s*<span class="sdp-tile-label">Canceled<', html)
             check('site: the Dashboard has a Canceled tile with the count', m is not None and m.group(1) == '1', m.group(1) if m else run_text_excerpt(html, 'Canceled'))
             check('site: the Canceled tile links to the Canceled filter', 'status=Canceled' in html)
