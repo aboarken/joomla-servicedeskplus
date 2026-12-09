@@ -142,7 +142,7 @@ $tiles = $this->requestTiles();
 
         $catTotal = array_sum(array_column($catRows, 'count'));
 
-        // Open requests by age: a donut; ordinal buckets in one warm ramp, light gold = newer,
+        // My requests by age (every status): a donut; ordinal buckets in one warm ramp, light gold = newer,
         // deep red = oldest (the colour darkens with age).
         $ageLabels = [
             'week'    => 'COM_SERVICEDESKPLUS_CHART_AGE_WEEK',
@@ -154,7 +154,7 @@ $tiles = $this->requestTiles();
         $radius   = 42;
         $circ     = 2 * M_PI * $radius;
 
-        // Open requests by priority: vertical bars, one per priority. A known priority always has the same
+        // My requests by priority (every status): vertical bars, one per priority. A known priority always has the same
         // colour (validated order: no two neighbours too alike); other names take the free colours.
         $fixedSlots = ['low' => 1, 'normal' => 2, 'medium' => 3, 'high' => 4, 'urgent' => 5, 'critical' => 6];
         $freeSlots  = array_values(array_diff([1, 2, 3, 4, 5, 6], array_values(array_intersect_key($fixedSlots, array_flip(array_map(static fn (array $pr): string => mb_strtolower(trim($pr['name'])), $r->priority))))));
@@ -174,7 +174,6 @@ $tiles = $this->requestTiles();
             <section class="sdp-panel sdp-chart" aria-labelledby="sdp-chart-category">
                 <?php echo str_replace('<h2 class="sdp-panel-title">', '<h2 class="sdp-panel-title" id="sdp-chart-category">', $panelHead(Text::_('COM_SERVICEDESKPLUS_CHART_CATEGORY_TITLE'))); ?>
                 <div class="sdp-panel-body">
-                    <p class="sdp-chart-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_ACTIVE_NOTE'); ?></p>
                     <?php if ($catTotal === 0) : ?>
                         <p class="sdp-empty"><?php echo Text::_($r->category === [] ? 'COM_SERVICEDESKPLUS_CHART_CATEGORY_PENDING' : 'COM_SERVICEDESKPLUS_CHART_EMPTY'); ?></p>
                     <?php else : ?>
@@ -214,13 +213,13 @@ $tiles = $this->requestTiles();
                             </ul>
                         </div>
                     <?php endif; ?>
+                    <?php if ($r->chartsTruncated) : ?><p class="sdp-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_TRUNCATED'); ?></p><?php endif; ?>
                 </div>
             </section>
 
             <section class="sdp-panel sdp-chart" aria-labelledby="sdp-chart-age">
                 <?php echo str_replace('<h2 class="sdp-panel-title">', '<h2 class="sdp-panel-title" id="sdp-chart-age">', $panelHead(Text::_('COM_SERVICEDESKPLUS_CHART_AGE_TITLE'))); ?>
                 <div class="sdp-panel-body">
-                    <p class="sdp-chart-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_ACTIVE_NOTE'); ?></p>
                     <?php if ($ageTotal === 0) : ?>
                         <p class="sdp-empty"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_EMPTY'); ?></p>
                     <?php else : ?>
@@ -263,13 +262,13 @@ $tiles = $this->requestTiles();
                             </ul>
                         </div>
                     <?php endif; ?>
+                    <?php if ($r->chartsTruncated) : ?><p class="sdp-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_TRUNCATED'); ?></p><?php endif; ?>
                 </div>
             </section>
 
             <section class="sdp-panel sdp-chart" aria-labelledby="sdp-chart-priority">
                 <?php echo str_replace('<h2 class="sdp-panel-title">', '<h2 class="sdp-panel-title" id="sdp-chart-priority">', $panelHead(Text::_('COM_SERVICEDESKPLUS_CHART_PRIORITY_TITLE'))); ?>
                 <div class="sdp-panel-body">
-                    <p class="sdp-chart-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_ACTIVE_NOTE'); ?></p>
                     <?php if ($priorityTotal === 0) : ?>
                         <p class="sdp-empty"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_EMPTY'); ?></p>
                     <?php else : ?>
@@ -299,6 +298,7 @@ $tiles = $this->requestTiles();
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
+                    <?php if ($r->chartsTruncated) : ?><p class="sdp-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_TRUNCATED'); ?></p><?php endif; ?>
                 </div>
             </section>
     <?php endif; ?>

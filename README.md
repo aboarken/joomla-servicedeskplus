@@ -18,11 +18,11 @@ By integrating Joomla with ServiceDesk Plus, organizations can offer a unified p
 - **Employee Information:** a panel with the user's department, job title, employee ID and name (each label above its value), from their own ServiceDesk Plus record; empty fields are left out, and the Joomla name is used when ServiceDesk Plus has none.
 - **Summary cards:** open requests, on-hold requests, waiting for my approval, loans due within 30 days.
 - **Charts** of the user's requests, in the same grid as the My Requests, My Approvals and My Loans cards below them, two cards per row (one per row on small screens), made from the requests already read for the figures (no extra ServiceDesk Plus calls), each with a legend or labels and a tooltip on hover (screen readers get the figures as a table):
-  - *Open Requests by Category:* a donut of the user's open and on-hold requests over every category (most requests first, then *No category*), with the total in the middle and a legend of names, counts and shares; neighbouring slices always have different colours.
-  - *Open Requests by Age:* a donut of open and on-hold requests created under 1 week, 1–4 weeks, 1–3 months and over 3 months ago, from light gold (newest) to deep red (oldest), with the total in the middle.
-  - *Open Requests by Priority:* a bar graph, one bar per priority with its count; a priority always keeps its place (Low, Normal, Medium, High, Urgent, Critical, others alphabetically) and its colour.
+  - *My Requests by Category:* a donut of all the user's requests (every status) over every category (most requests first, then *No category*), with the total in the middle and a legend of names, counts and shares; neighbouring slices always have different colours.
+  - *My Requests by Age:* a donut of all the user's requests created under 1 week, 1–4 weeks, 1–3 months and over 3 months ago, from light gold (newest) to deep red (oldest), with the total in the middle.
+  - *My Requests by Priority:* a bar graph, one bar per priority with its count; a priority always keeps its place (Low, Normal, Medium, High, Urgent, Critical, others alphabetically) and its colour.
 - **My Requests block:** Open, Assigned, In Progress, On Hold, Resolved, Closed and Canceled tiles, each with its incident and service request count. Resolved, closed and canceled requests are counted by ServiceDesk Plus without reading them.
-- **My Requests, My Approvals, My Loans** cards, after the charts in the same two-per-row grid:
+- **My Requests by Status, My Approvals, My Loans** cards, after the charts in the same two-per-row grid:
   - *My Requests:* open and on-hold service requests and incidents with totals. Only open and on-hold requests are read from ServiceDesk Plus (up to 500 of each), so the Dashboard stays fast for users with many closed requests.
   - *My Approvals:* waiting approvals by type, approved by me and rejected by me (decisions made through the portal).
   - *My Loans:* on loan, due within 30 days (including overdue), overdue, returned.

@@ -32,14 +32,15 @@ final class RequestStats
     /**
      * @param  array<string, int>      $service    bucket => count, plus "total"
      * @param  array<string, int>      $incident   bucket => count, plus "total"
-     * @param  bool                    $truncated  More requests exist than were counted
+     * @param  bool                    $truncated  More open or on-hold requests exist than were counted
      * @param  array<string, array{incident: ?int, service: ?int, total: ?int}>  $counted
      *         resolved / closed => counts by SDP; null where SDP gave no count
-     * @param  array<string, int>      $age        AGE_BUCKETS => open and on-hold requests
+     * @param  array<string, int>      $age        AGE_BUCKETS => requests of every status
      * @param  list<array{name: string, count: int, other: bool}>  $priority  in natural order (see topPriorities())
      * @param  array{named: list<array{name: string, count: int}>, other: int, none: int}|array{}  $category
-     *         open and on-hold requests per category: the most frequent first, the rest added up,
+     *         requests of every status per category: the most frequent first, the rest added up,
      *         and those without a category (see topCategories())
+     * @param  bool  $chartsTruncated  The charts count only the newest requests of some status
      */
     public function __construct(
         public readonly array $service,
@@ -48,7 +49,8 @@ final class RequestStats
         public readonly array $counted = [],
         public readonly array $age = [],
         public readonly array $priority = [],
-        public readonly array $category = []
+        public readonly array $category = [],
+        public readonly bool $chartsTruncated = false
     ) {
     }
 
@@ -59,17 +61,17 @@ final class RequestStats
      */
     public function withCounted(array $counted): self
     {
-        return new self($this->service, $this->incident, $this->truncated, $counted, $this->age, $this->priority, $this->category);
+        return new self($this->service, $this->incident, $this->truncated, $counted, $this->age, $this->priority, $this->category, $this->chartsTruncated);
     }
 
     /**
-     * Open and on-hold requests counted by bucket and type, by age (from created_time) and by
-     * priority, for the Dashboard figures and charts.
+     * Open and on-hold requests counted by bucket and type (the Dashboard figures), and every row
+     * given, whatever its status, counted by age (from created_time), priority and category (the
+     * charts "My Requests by Category / Age / Priority").
      *
-     * @param  list<array<string, mixed>>  $requests  SDP request list rows (any order); rows in
-     *                                               other buckets are ignored
+     * @param  list<array<string, mixed>>  $requests  SDP request list rows (any order, any status)
      */
-    public static function fromSdp(array $requests, bool $truncated, ?int $now = null): self
+    public static function fromSdp(array $requests, bool $truncated, ?int $now = null, bool $chartsTruncated = false): self
     {
         $now      ??= time();
         $empty    = self::empty();
@@ -81,26 +83,15 @@ final class RequestStats
 
         foreach ($requests as $r) {
             $bucket = self::bucket(SdpFields::name($r, 'status'));
+            $stage  = self::stage(SdpFields::name($r, 'status'));
 
-            if (!\in_array($bucket, self::BUCKETS, true)) {
-                continue;
-            }
-
-            $stage = self::stage(SdpFields::name($r, 'status'));
-
-            if (self::isServiceRequest($r)) {
-                $service[$bucket]++;
-                $service['total']++;
-
-                if ($stage !== null) {
-                    $service[$stage]++;
-                }
-            } else {
-                $incident[$bucket]++;
-                $incident['total']++;
-
-                if ($stage !== null) {
-                    $incident[$stage]++;
+            // Resolved, closed and canceled requests are counted by SDP for the figures; here they
+            // only count in the charts below.
+            if (\in_array($bucket, self::BUCKETS, true)) {
+                if (self::isServiceRequest($r)) {
+                    self::add($service, $bucket, $stage);
+                } else {
+                    self::add($incident, $bucket, $stage);
                 }
             }
 
@@ -117,7 +108,18 @@ final class RequestStats
             $cats[$cat] = ($cats[$cat] ?? 0) + 1;
         }
 
-        return new self($service, $incident, $truncated, [], $age, self::topPriorities($priority), self::topCategories($cats));
+        return new self($service, $incident, $truncated, [], $age, self::topPriorities($priority), self::topCategories($cats), $chartsTruncated);
+    }
+
+    /** @param array<string, int> $counts */
+    private static function add(array &$counts, string $bucket, ?string $stage): void
+    {
+        $counts[$bucket]++;
+        $counts['total']++;
+
+        if ($stage !== null) {
+            $counts[$stage]++;
+        }
     }
 
     /** Age buckets of open requests, youngest first. */
@@ -279,6 +281,7 @@ final class RequestStats
             'age'       => $this->age,
             'priority'  => $this->priority,
             'category'  => $this->category,
+            'chartsTruncated' => $this->chartsTruncated,
         ];
     }
 
@@ -302,7 +305,8 @@ final class RequestStats
                 static fn (array $p): array => ['name' => (string) ($p['name'] ?? ''), 'count' => (int) ($p['count'] ?? 0), 'other' => (bool) ($p['other'] ?? false)],
                 array_filter((array) ($a['priority'] ?? []), 'is_array')
             )),
-            self::categoryFromArray($a['category'] ?? null)
+            self::categoryFromArray($a['category'] ?? null),
+            (bool) ($a['chartsTruncated'] ?? false)
         );
     }
 

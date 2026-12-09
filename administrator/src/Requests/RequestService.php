@@ -65,9 +65,10 @@ final class RequestService
 
     /**
      * Counts for the Dashboard. Open (Open, Assigned, In Progress) and on-hold requests are read
-     * (at most $maxPerStatus of each status, one search per status; rows SDP returns for other requesters are ignored, as in the
-     * request list). Resolved and closed requests are only counted by SDP (get_total_count with
-     * one row), so a long history does not slow the Dashboard down.
+     * (at most $maxPerStatus of each status, one search per status; rows SDP returns for other
+     * requesters are ignored, as in the request list). Resolved, closed and canceled requests are
+     * counted by SDP for the figures (get_total_count), and read too (newest $maxPerStatus of each)
+     * for the charts, which count the user's requests of every status.
      *
      * @throws SdpException
      */
@@ -75,7 +76,7 @@ final class RequestService
     {
         $sdpUserId = $identity->sdpUserId();
         // "requests:" prefix: cleared with the lists when the user creates a request.
-        $cacheKey = 'requests:stats:v9';
+        $cacheKey = 'requests:stats:v10';
         $cached   = $this->cache->get($identity, $cacheKey);
 
         if ($cached !== null) {
@@ -87,38 +88,54 @@ final class RequestService
         // The category is not always in SDP's default list fields, so the fields used are asked
         // for by name. A server that refuses fields_required is asked again without it.
         try {
-            [$rows, $truncated] = $this->readOpenRows($client, $sdpUserId, $maxPerStatus, self::STATS_FIELDS);
+            [$rows, $truncated] = $this->readRows($client, $sdpUserId, $this->openStatuses(), $maxPerStatus, self::STATS_FIELDS);
+            $fields             = self::STATS_FIELDS;
         } catch (SdpException $e) {
             if (!\in_array($e->getKind(), [SdpException::VALIDATION, SdpException::SERVER, SdpException::BAD_RESPONSE], true)) {
                 throw $e;
             }
 
             $this->logger->warning('ServiceDesk Plus refused fields_required for the Dashboard figures; reading the default fields (categories may be missing).');
-            [$rows, $truncated] = $this->readOpenRows($client, $sdpUserId, $maxPerStatus, null);
+            [$rows, $truncated] = $this->readRows($client, $sdpUserId, $this->openStatuses(), $maxPerStatus, null);
+            $fields             = null;
         }
 
-        $stats = RequestStats::fromSdp($rows, $truncated)->withCounted($this->countDone($client, $sdpUserId));
+        // Finished requests, for the charts only. A failure leaves the charts with the open ones.
+        try {
+            [$doneRows, $doneTruncated] = $this->readRows($client, $sdpUserId, array_values($this->statusNames(['resolved' => 'Resolved', 'closed' => 'Closed', 'canceled' => 'Canceled'])), $maxPerStatus, $fields);
+        } catch (SdpException $e) {
+            if (\in_array($e->getKind(), [SdpException::NETWORK, SdpException::AUTH, SdpException::NOT_CONFIGURED], true)) {
+                throw $e;
+            }
+
+            $this->logger->warning(\sprintf('Finished requests of SDP user %s could not be read for the Dashboard charts (%s).', $sdpUserId, $e->getKind()));
+            [$doneRows, $doneTruncated] = [[], false];
+        }
+
+        $stats = RequestStats::fromSdp([...$rows, ...$doneRows], $truncated, null, $truncated || $doneTruncated)
+            ->withCounted($this->countDone($client, $sdpUserId));
         $this->cache->set($identity, $cacheKey, $stats->toArray());
 
         return $stats;
     }
 
-    /** Fields of the open and on-hold rows the Dashboard figures and charts use. */
+    /** Fields of the rows the Dashboard figures and charts use. */
     private const STATS_FIELDS = ['id', 'subject', 'status', 'priority', 'created_time', 'is_service_request', 'template', 'service_category', 'category', 'technician', 'requester'];
 
     /**
-     * The user's open and on-hold requests (at most $maxPerStatus of each status).
+     * The user's requests in the given statuses, newest first (at most $maxPerStatus of each status).
      *
-     * @param  list<string>|null  $fields  fields_required, or null for SDP's default fields
+     * @param  list<string>       $statuses
+     * @param  list<string>|null  $fields    fields_required, or null for SDP's default fields
      *
      * @return array{0: list<array<string, mixed>>, 1: bool}  rows, and whether more exist
      */
-    private function readOpenRows(SdpClient $client, string $sdpUserId, int $maxPerStatus, ?array $fields): array
+    private function readRows(SdpClient $client, string $sdpUserId, array $statuses, int $maxPerStatus, ?array $fields): array
     {
         $rows      = [];
         $truncated = false;
 
-        foreach ($this->openStatuses() as $status) {
+        foreach ($statuses as $status) {
             for ($start = 1; ; $start += ListInfo::MAX_ROW_COUNT) {
                 $page = $client->listRequests(new ListInfo(
                     rowCount: ListInfo::MAX_ROW_COUNT,

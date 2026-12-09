@@ -148,4 +148,24 @@ final class RequestStatusTest extends SdpTestCase
         // The counts survive the cache.
         self::assertSame(2, RequestStats::fromArray($stats->toArray())->incident['stage_open'] + 1);
     }
+
+    public function testTheChartsCountRequestsOfEveryStatusTheFiguresOnlyOpenOnes(): void
+    {
+        $now   = 1_800_000_000;
+        $stats = RequestStats::fromSdp([
+            ['status' => ['name' => 'Open'], 'priority' => ['name' => 'High'], 'category' => ['name' => 'Hardware'], 'created_time' => ['value' => (string) (($now - 86400) * 1000)]],
+            ['status' => ['name' => 'Closed'], 'priority' => ['name' => 'Low'], 'category' => ['name' => 'Hardware'], 'created_time' => ['value' => (string) (($now - 200 * 86400) * 1000)]],
+            ['status' => ['name' => 'Canceled'], 'priority' => ['name' => 'Low'], 'category' => ['name' => 'Network'], 'created_time' => ['value' => (string) (($now - 10 * 86400) * 1000)]],
+            ['status' => ['name' => 'Resolved'], 'priority' => ['name' => 'High']],
+        ], false, $now, true);
+
+        // Figures: only the open request.
+        self::assertSame(1, $stats->incident['total'] + $stats->service['total']);
+        // Charts: all four.
+        self::assertSame(['week' => 1, 'month' => 1, 'quarter' => 0, 'older' => 1], $stats->age);
+        self::assertSame(4, array_sum(array_column($stats->priority, 'count')));
+        self::assertSame(['Hardware' => 2, 'Network' => 1], array_column($stats->category['named'], 'count', 'name'));
+        self::assertSame(1, $stats->category['none']);
+        self::assertTrue(RequestStats::fromArray($stats->toArray())->chartsTruncated);
+    }
 }
