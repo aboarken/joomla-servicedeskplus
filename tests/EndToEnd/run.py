@@ -129,6 +129,7 @@ def main():
         'jform[ssl_pin]': '', 'jform[timeout]': '20', 'jform[connect_timeout]': '5', 'jform[request_statuses]': 'Open, Assigned, In Progress, Onhold, Resolved, Closed, Canceled',
         'jform[approval_account_email]': 'api@example.com', 'jform[approval_modules][]': ['request'], 'jform[auto_approve_matches]': '1',
         'jform[cache_minutes]': '0', 'jform[parallel_requests]': '4', 'jform[rate_create_per_hour]': '3', 'jform[rate_decide_per_hour]': '30',
+        'jform[dark_mode]': 'auto',
     }
     forged = dict(settings, task='settings.save')
     forged['jform[base_url]'] = 'http://forged.example.com'
@@ -141,6 +142,16 @@ def main():
     _, page, _, _ = admin.request('/administrator/' + OPTION + '&view=integrationsettings')
     check('admin: settings are saved with the token', SDP in page and not php_problems(page), text(html)[:200])
     check('admin: the API key is never sent back to the form', KEY not in page)
+    check('admin: Integration Settings has System → Dark mode with its four choices',
+          '>System<' in page and 'name="jform[dark_mode]"' in page and all('value="%s"' % v in page for v in ['auto', 'system', 'light', 'dark']))
+
+    token = admin.token(page)
+    admin.request('/administrator/' + OPTION, dict(settings, task='settings.save', **{token: '1', 'jform[dark_mode]': 'dark'}))
+    _, page, _, _ = admin.request('/administrator/' + OPTION + '&view=integrationsettings')
+    check('admin: the Dark mode choice is saved', re.search(r'<option value="dark"[^>]*selected', page) is not None)
+    token = admin.token(page)
+    admin.request('/administrator/' + OPTION, dict(settings, task='settings.save', **{token: '1'}))
+    _, page, _, _ = admin.request('/administrator/' + OPTION + '&view=integrationsettings')
 
     token = admin.token(page)
     status, html, _, _ = admin.request('/administrator/' + OPTION, {'task': 'settings.test', token: '1'})
@@ -218,6 +229,7 @@ def main():
     check('site: the Canceled filter shows only canceled requests, in red', 'CANCELED-ONE' in html and 'CLOSED-ONE' not in html and 'sdp-tone-red">Canceled<' in html)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=100')
+    check('site: pages pass the Dark mode setting to theme.js (default: follow the site template)', '"com_servicedeskplus.theme":{"mode":"auto"}' in html)
     check('site: portal pages load the dark-mode script (theme.js) with the stylesheet, and no style attributes',
           'com_servicedeskplus/js/theme.js' in html and 'com_servicedeskplus/css/portal.css' in html and ' style="' not in html.split('com-servicedeskplus', 1)[-1])
     _, css, _, _ = ali.request('/media/com_servicedeskplus/css/portal.css')

@@ -41,7 +41,12 @@ final class Settings
         'approval_modules'       => 'request,change,release,purchase_order',
         // New users found by e-mail: 1 = approved at once, 0 = wait for an administrator.
         'auto_approve_matches'   => '1',
+        // Portal colours: auto (follow the site template), system (the visitor's device), light, dark.
+        'dark_mode'              => 'auto',
     ];
+
+    /** Choices of "Dark mode"; the first is the default. */
+    public const DARK_MODES = ['auto', 'system', 'light', 'dark'];
 
     /** @param array<string, string> $values */
     public function __construct(private readonly array $values)
@@ -96,6 +101,13 @@ final class Settings
     public function connectVia(): string
     {
         return $this->get('connect_via');
+    }
+
+    public function darkMode(): string
+    {
+        $mode = $this->get('dark_mode');
+
+        return \in_array($mode, self::DARK_MODES, true) ? $mode : self::DARK_MODES[0];
     }
 
     public const DEFAULT_CACHE_MINUTES = 5;

@@ -1639,3 +1639,30 @@ dialog.sdp-preview .sdp-preview-body iframe {
   --sdp-dialog-link: #8bb8ee;
   --sdp-dialog-shadow: 0 20px 50px rgb(0 0 0 / 60%);
 }
+
+/*
+ * Own background (Integration Settings → System → Dark mode, "Always light", "Always dark" or
+ * "Follow the visitor's device setting"): when the portal's colours differ from the template's
+ * page, theme.js sets data-sdp-surface and the portal gets a background of its own, so that its
+ * titles and text stay readable on the template's page.
+ */
+html[data-sdp-surface] .com-servicedeskplus {
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+
+html[data-sdp-surface="dark"] .com-servicedeskplus {
+  background: #14181d;
+}
+
+html[data-sdp-surface="light"] .com-servicedeskplus {
+  color-scheme: light;
+  color: #1f2937;
+  background: #f6f7f9;
+  --sdp-card-bg: #fff;
+}
+
+/* On a dark template, the template's link colour is made for dark pages: use the portal's blue. */
+:where(html[data-sdp-surface="light"]) .com-servicedeskplus a {
+  color: var(--sdp-link);
+}

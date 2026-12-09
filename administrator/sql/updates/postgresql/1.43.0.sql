@@ -1,0 +1,1 @@
+-- No schema changes in 1.43.0 (the Dark mode setting is a row of #__sdp_settings, added when saved).
