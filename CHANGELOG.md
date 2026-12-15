@@ -3,6 +3,11 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.44.0] - 2026-12-15
+
+### Changed
+- **Every portal page in the school's style**, the same as the ZKBioTime portal (1.3.30): navy page and section headings with a short gold bar under them, pale blue section headers, filter bars and table headers, and rounder cards. Works in dark mode.
+
 ## [1.43.1] - 2026-12-09
 
 ### Changed
