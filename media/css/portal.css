@@ -43,6 +43,10 @@
   --sdp-ok-bg: #ecfdf3;
   --sdp-err-text: #991b1b;
   --sdp-err-bg: #fef2f2;
+  /* The school's colours (as in the ZKBioTime portal): navy headings, a gold accent, a pale blue tint. */
+  --sdp-heading: #17426f;
+  --sdp-gold: #f5b82e;
+  --sdp-tint: #f0f4fb;
 }
 
 /* Tones: --sdp-tone is the strong colour, --sdp-tone-soft its light background. */
@@ -70,8 +74,30 @@
   margin: 0 0 1.25rem;
 }
 
+/* In the feel of the school's staff site: navy headings with a short gold bar under them. */
+.com-servicedeskplus .sdp-head h1,
+.com-servicedeskplus > h1 {
+  position: relative;
+  padding-bottom: 0.5rem;
+  font-weight: 700;
+  color: var(--sdp-heading);
+}
+
 .com-servicedeskplus .sdp-head h1 {
   margin: 0;
+}
+
+.com-servicedeskplus .sdp-head h1::after,
+.com-servicedeskplus > h1::after,
+.com-servicedeskplus .sdp-panel-title::after {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 2rem;
+  height: 3px;
+  content: "";
+  background: var(--sdp-gold);
+  border-radius: 2px;
 }
 
 .com-servicedeskplus .sdp-head-meta {
@@ -184,9 +210,9 @@
   align-items: flex-end;
   margin: 0 0 1.25rem;
   padding: 1rem 1.125rem;
-  background: var(--sdp-card-bg);
+  background: var(--sdp-tint);
   border: 1px solid var(--sdp-card-border);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
   box-shadow: var(--sdp-card-shadow);
 }
 
@@ -292,7 +318,7 @@
   text-decoration: none;
   background: var(--sdp-card-bg);
   border: 1px solid var(--sdp-card-border);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
   box-shadow: var(--sdp-card-shadow);
   transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
@@ -336,7 +362,7 @@
   overflow: hidden;
   background: var(--sdp-card-bg);
   border: 1px solid var(--sdp-card-border);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
   box-shadow: var(--sdp-card-shadow);
 }
 
@@ -359,14 +385,18 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.875rem 1.125rem;
+  background: var(--sdp-tint);
   border-bottom: 1px solid var(--sdp-card-line);
 }
 
 .com-servicedeskplus .sdp-panel-title {
+  position: relative;
   margin: 0;
+  padding-bottom: 0.375rem;
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
+  color: var(--sdp-heading);
 }
 
 .com-servicedeskplus .sdp-panel-link {
@@ -509,11 +539,11 @@
 .com-servicedeskplus .sdp-table thead th {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--sdp-text-muted);
+  color: var(--sdp-heading);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  background: var(--sdp-card-hover);
+  background: var(--sdp-tint);
   border-top: 0;
 }
 
@@ -904,7 +934,7 @@
 }
 
 .com-servicedeskplus .sdp-profile .sdp-panel-title {
-  color: var(--sdp-link);
+  color: var(--sdp-heading);
 }
 
 .com-servicedeskplus .sdp-profile-list {
@@ -1582,6 +1612,9 @@ dialog.sdp-preview .sdp-preview-body iframe {
   --sdp-ok-bg: #12301f;
   --sdp-err-text: #fca5a5;
   --sdp-err-bg: #3b1618;
+  --sdp-heading: #93c5fd;
+  --sdp-gold: #f5c451;
+  --sdp-tint: #232c3b;
 }
 
 :is(html[data-bs-theme="dark"]:not([data-sdp-theme="light"]), html:not([data-sdp-theme="light"]) [data-bs-theme="dark"], html[data-sdp-theme="dark"]) .com-servicedeskplus .sdp-tone-blue { --sdp-tone: #8bb8ee; --sdp-tone-soft: #1d2b3d; }
