@@ -136,7 +136,7 @@ final class RequestService
         $truncated = false;
 
         foreach ($statuses as $status) {
-            for ($start = 1; ; $start += ListInfo::MAX_ROW_COUNT) {
+            for ($start = 1;; $start += ListInfo::MAX_ROW_COUNT) {
                 $page = $client->listRequests(new ListInfo(
                     rowCount: ListInfo::MAX_ROW_COUNT,
                     startIndex: $start,

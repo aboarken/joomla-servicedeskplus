@@ -72,7 +72,10 @@ $detail = function (array $row) use ($e): string {
                         <dl class="row mb-0">
                             <dt class="col-sm-5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_ADDRESS'); ?></dt>
                             <dd class="col-sm-7"><code><?php echo $e((string) $srv['url']); ?></code>
-                                <?php if (!$srv['https']) : ?><span class="badge bg-warning text-dark">http</span><?php endif; ?></dd>
+                                <?php if (!$srv['https']) : ?>
+                                    <span class="badge bg-warning text-dark">http</span>
+                                <?php endif; ?>
+                            </dd>
                             <dt class="col-sm-5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_CERT'); ?></dt>
                             <dd class="col-sm-7"><?php echo $srv['https'] ? Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_CERT_' . strtoupper((string) $srv['tls'])) : '—'; ?></dd>
                             <dt class="col-sm-5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_VIA'); ?></dt>
@@ -185,7 +188,10 @@ $detail = function (array $row) use ($e): string {
                         <tr>
                             <th scope="row"><code><?php echo $e((string) $ep['path']); ?></code></th>
                             <td class="small"><span class="text-muted"><?php echo $e((string) $ep['section']); ?>:</span> <?php echo $e((string) $ep['summary']); ?>
-                                <?php if ($ep['doc'] !== '') : ?><a href="<?php echo $e((string) $ep['doc']); ?>" target="_blank" rel="noopener noreferrer"><span class="icon-out-2" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::sprintf('COM_SERVICEDESKPLUS_ENDPOINTS_DOC_LINK', $e((string) $ep['summary'])); ?></span></a><?php endif; ?></td>
+                                <?php if ($ep['doc'] !== '') : ?>
+                                    <a href="<?php echo $e((string) $ep['doc']); ?>" target="_blank" rel="noopener noreferrer"><span class="icon-out-2" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::sprintf('COM_SERVICEDESKPLUS_ENDPOINTS_DOC_LINK', $e((string) $ep['summary'])); ?></span></a>
+                                <?php endif; ?>
+                            </td>
                             <td><?php echo $status($ep['status']); ?></td>
                             <td class="small"><?php echo $ep['status'] === null ? '' : ($ep['status'] === Diagnostics::OK ? ($ep['total'] === null ? '' : Text::sprintf('COM_SERVICEDESKPLUS_ENDPOINTS_TOTAL', (int) $ep['total'])) : $e((string) $ep['error'])); ?></td>
                             <td class="text-nowrap">
@@ -213,7 +219,11 @@ $detail = function (array $row) use ($e): string {
         <div class="col-12 col-lg-4">
             <label class="form-label" for="sdp-path"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_PATH'); ?></label>
             <input class="form-control" id="sdp-path" name="path" required maxlength="300" value="<?php echo $e($form['path']); ?>" placeholder="/api/v3/requests" list="sdp-paths">
-            <datalist id="sdp-paths"><?php foreach (EndpointCatalog::all() as $ep) : ?><option value="<?php echo $e($ep['path']); ?>"></option><?php endforeach; ?></datalist>
+            <datalist id="sdp-paths">
+                <?php foreach (EndpointCatalog::all() as $ep) : ?>
+                    <option value="<?php echo $e($ep['path']); ?>"></option>
+                <?php endforeach; ?>
+            </datalist>
         </div>
         <div class="col-6 col-lg-3">
             <label class="form-label" for="sdp-sf"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_SEARCH_FIELD'); ?></label>

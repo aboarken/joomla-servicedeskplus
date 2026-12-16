@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- Code style check, the same rules as Joomla core (joomla-cms ruleset.xml): PSR-12 with a
+     560-character line limit. Run: vendor/bin/phpcs (needs squizlabs/php_codesniffer). -->
+<ruleset name="com_servicedeskplus">
+    <description>PSR-12, as used by Joomla.</description>
+
+    <file>administrator</file>
+    <file>site</file>
+    <file>script.php</file>
+    <arg name="extensions" value="php"/>
+
+    <rule ref="PSR12"/>
+
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="560"/>
+            <property name="absoluteLineLimit" value="560"/>
+        </properties>
+    </rule>
+</ruleset>

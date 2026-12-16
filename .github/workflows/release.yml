@@ -79,6 +79,10 @@ jobs:
           composer install --no-interaction --no-progress --prefer-dist
           vendor/bin/phpunit
 
+      # PSR-12 with Joomla core's line limit (phpcs.xml.dist), as the Joomla manual asks.
+      - name: Code style
+        run: vendor/bin/phpcs
+
       - name: Build package
         env:
           VERSION: ${{ steps.version.outputs.version }}

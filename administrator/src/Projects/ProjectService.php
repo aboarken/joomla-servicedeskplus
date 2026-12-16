@@ -419,8 +419,10 @@ final class ProjectService
     private function memberOf(array $row): ?array
     {
         // Members that were removed or made inactive in the project no longer count.
-        if (filter_var($row['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN)
-            || (isset($row['is_active']) && !filter_var($row['is_active'], FILTER_VALIDATE_BOOLEAN))) {
+        if (
+            filter_var($row['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN)
+            || (isset($row['is_active']) && !filter_var($row['is_active'], FILTER_VALIDATE_BOOLEAN))
+        ) {
             return null;
         }
 
