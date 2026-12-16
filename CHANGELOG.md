@@ -3,6 +3,11 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.44.1] - 2026-12-16
+
+### Changed
+- **Checked against the Joomla developer manual** (version 6.2): the code follows the Joomla coding standard (PSR-12), and every build checks it. The pages look and work the same. Report: `docs/audit/2026-12-joomla-manual.md`.
+
 ## [1.44.0] - 2026-12-15
 
 ### Changed
