@@ -67,7 +67,8 @@ $field = static fn (string $labelKey, string $html): string => '<div><dt>' . Tex
             <?php endif; ?>
         </section>
 
-        <?php if ($item->purchaseOrder !== null) : $po = $item->purchaseOrder; ?>
+        <?php if ($item->purchaseOrder !== null) : ?>
+            <?php $po = $item->purchaseOrder; ?>
             <?php if ($po->fields !== []) : ?>
                 <section class="sdp-panel">
                     <div class="sdp-panel-head"><h2 class="sdp-panel-title"><?php echo Text::_('COM_SERVICEDESKPLUS_PO_INFO'); ?></h2></div>

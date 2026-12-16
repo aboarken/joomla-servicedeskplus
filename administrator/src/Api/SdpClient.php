@@ -1197,7 +1197,7 @@ final class SdpClient
         // Writes are never repeated: the first attempt may have reached SDP.
         $attempts = $method === 'GET' ? 1 + self::GET_RETRIES : 1;
 
-        for ($attempt = 1; ; $attempt++) {
+        for ($attempt = 1;; $attempt++) {
             try {
                 return $this->transport->send($method, $url, $headers, $body);
             } catch (TransportException $e) {

@@ -197,7 +197,8 @@ $tiles = $this->requestTiles();
                                     <circle class="sdp-donut-slice sdp-cat-stroke-<?php echo $c['tone']; ?>" cx="60" cy="60" r="42"
                                         stroke-dasharray="<?php echo round($dash, 3) . ' ' . round($catCirc - $dash, 3); ?>"
                                         stroke-dashoffset="<?php echo round(-$catOffset, 3); ?>"><title><?php echo $e(Text::sprintf('COM_SERVICEDESKPLUS_CHART_TIP_SHARE', $c['label'], $num($c['count']), round($pct($c['count'], $catTotal)))); ?></title></circle>
-                                    <?php $catOffset += $length; endforeach; ?>
+                                    <?php $catOffset += $length; ?>
+                                <?php endforeach; ?>
                                 <text class="sdp-donut-total" x="60" y="58" text-anchor="middle"><?php echo $num($catTotal); ?></text>
                                 <text class="sdp-donut-caption" x="60" y="74" text-anchor="middle"><?php echo $e(Text::_('COM_SERVICEDESKPLUS_CHART_DONUT_CAPTION')); ?></text>
                             </svg>
@@ -213,7 +214,9 @@ $tiles = $this->requestTiles();
                             </ul>
                         </div>
                     <?php endif; ?>
-                    <?php if ($r->chartsTruncated) : ?><p class="sdp-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_TRUNCATED'); ?></p><?php endif; ?>
+                    <?php if ($r->chartsTruncated) : ?>
+                        <p class="sdp-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_TRUNCATED'); ?></p>
+                    <?php endif; ?>
                 </div>
             </section>
 
@@ -246,12 +249,18 @@ $tiles = $this->requestTiles();
                                     <circle class="sdp-donut-slice sdp-seq-stroke-<?php echo $step; ?>" cx="60" cy="60" r="<?php echo $radius; ?>"
                                         stroke-dasharray="<?php echo round($dash, 3) . ' ' . round($circ - $dash, 3); ?>"
                                         stroke-dashoffset="<?php echo round(-$offset, 3); ?>"><title><?php echo $e(Text::sprintf('COM_SERVICEDESKPLUS_CHART_TIP_SHARE', Text::_($labelKey), $num($n), round($pct($n, $ageTotal)))); ?></title></circle>
-                                    <?php $offset += $length; endforeach; ?>
+                                    <?php $offset += $length; ?>
+                                <?php endforeach; ?>
                                 <text class="sdp-donut-total" x="60" y="58" text-anchor="middle"><?php echo $num($ageTotal); ?></text>
                                 <text class="sdp-donut-caption" x="60" y="74" text-anchor="middle"><?php echo $e(Text::_('COM_SERVICEDESKPLUS_CHART_DONUT_CAPTION')); ?></text>
                             </svg>
                             <ul class="sdp-share-legend">
-                                <?php $step = 0; foreach ($ageLabels as $key => $labelKey) : $step++; $n = (int) ($r->age[$key] ?? 0); ?>
+                                <?php $step = 0; ?>
+                                <?php foreach ($ageLabels as $key => $labelKey) : ?>
+                                    <?php
+                                    $step++;
+                                    $n = (int) ($r->age[$key] ?? 0);
+                                    ?>
                                     <li>
                                         <span class="sdp-swatch sdp-seq-<?php echo $step; ?>" aria-hidden="true"></span>
                                         <span class="sdp-share-label"><?php echo Text::_($labelKey); ?></span>
@@ -262,7 +271,9 @@ $tiles = $this->requestTiles();
                             </ul>
                         </div>
                     <?php endif; ?>
-                    <?php if ($r->chartsTruncated) : ?><p class="sdp-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_TRUNCATED'); ?></p><?php endif; ?>
+                    <?php if ($r->chartsTruncated) : ?>
+                        <p class="sdp-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_TRUNCATED'); ?></p>
+                    <?php endif; ?>
                 </div>
             </section>
 
@@ -298,7 +309,9 @@ $tiles = $this->requestTiles();
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
-                    <?php if ($r->chartsTruncated) : ?><p class="sdp-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_TRUNCATED'); ?></p><?php endif; ?>
+                    <?php if ($r->chartsTruncated) : ?>
+                        <p class="sdp-note"><?php echo Text::_('COM_SERVICEDESKPLUS_CHART_TRUNCATED'); ?></p>
+                    <?php endif; ?>
                 </div>
             </section>
     <?php endif; ?>

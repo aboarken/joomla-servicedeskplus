@@ -33,7 +33,6 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Extension\ServiceDeskPlusC
  */
 final class EndpointsController extends BaseController
 {
-
     /**
      * Pages are shown only through DisplayController, which requires core.admin. Joomla also
      * offers every controller's inherited display() as a task (task={name}.display), which would

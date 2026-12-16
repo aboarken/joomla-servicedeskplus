@@ -641,7 +641,8 @@ final class ApprovalService
             $id    = SdpFields::string($candidate, 'id');
             $state = mb_strtolower(SdpFields::name($candidate, 'status'));
 
-            if (SdpFields::id($candidate, 'approver') === $accountId
+            if (
+                SdpFields::id($candidate, 'approver') === $accountId
                 && preg_match('/^[0-9]{1,20}$/', $id)
                 && ($this->isPendingStatus($candidate) || $state === 'to be sent')
                 && ($found === null || (int) $id > (int) $found)
