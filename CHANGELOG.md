@@ -3,6 +3,11 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.44.2] - 2026-12-22
+
+### Changed
+- **Development only:** the code style check uses PHP_CodeSniffer 4.0 (was 3.13), updated by Dependabot. The code passes it unchanged. Nothing in the installed extension changes: the pages look and work the same as in 1.44.1.
+
 ## [1.44.1] - 2026-12-16
 
 ### Changed
