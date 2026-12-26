@@ -91,7 +91,7 @@ final class ClientConfig
             return '';
         }
 
-        if (!preg_match('/^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]{1,5}))?$/', $value, $m)) {
+        if (!preg_match('/^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]{1,5}))?$/D', $value, $m)) {
             throw new \InvalidArgumentException('Connect via must be host or host:port');
         }
 
@@ -101,7 +101,7 @@ final class ClientConfig
 
         $isIp   = filter_var($bare, FILTER_VALIDATE_IP) !== false;
         $isName = !str_starts_with($host, '[')
-            && preg_match('/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/', $host) === 1;
+            && preg_match('/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/D', $host) === 1;
 
         if ((!$isIp && !$isName) || $port < 1 || $port > 65535) {
             throw new \InvalidArgumentException('Connect via must be host or host:port');
@@ -135,7 +135,7 @@ final class ClientConfig
         $path = rtrim($parts['path'] ?? '', '/');
         $path = preg_replace('#/api/v3$#i', '', $path) ?? '';
 
-        if ($path !== '' && !preg_match('#^(/[A-Za-z0-9._~-]+)+$#', $path)) {
+        if ($path !== '' && !preg_match('#^(/[A-Za-z0-9._~-]+)+$#D', $path)) {
             throw new \InvalidArgumentException('Base URL path contains invalid characters');
         }
 

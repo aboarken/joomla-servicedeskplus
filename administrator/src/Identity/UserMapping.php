@@ -49,7 +49,7 @@ final class UserMapping
             throw new \InvalidArgumentException('Invalid mapping source');
         }
 
-        if ($sdpUserId !== null && !preg_match('/^[0-9]{1,20}$/', $sdpUserId)) {
+        if ($sdpUserId !== null && !preg_match('/^[0-9]{1,20}$/D', $sdpUserId)) {
             throw new \InvalidArgumentException('Invalid SDP user id');
         }
 

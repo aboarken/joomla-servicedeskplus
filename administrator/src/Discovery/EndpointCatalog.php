@@ -23,7 +23,7 @@ namespace SdpPortal\Component\ServiceDeskPlus\Administrator\Discovery;
 final class EndpointCatalog
 {
     /** Allowed API paths: /api/v3 and up to six lower-case segments (ids are digits). */
-    public const PATH = '#^/api/v3(/[a-z0-9_]{1,60}){1,6}$#';
+    public const PATH = '#^/api/v3(/[a-z0-9_]{1,60}){1,6}$#D';
 
     /** Base of the documentation pages (the "doc" of each endpoint is relative to it). */
     public const DOCS = 'https://servicedeskplus.docs.buildwithfern.com/servicedesk-plus-on-premise/';
@@ -119,7 +119,7 @@ final class EndpointCatalog
     public static function normalize(string $path): ?string
     {
         $path = strtolower(trim($path));
-        $path = (string) preg_replace('#[?\#].*$#', '', $path);
+        $path = (string) preg_replace('#[?\#].*$#D', '', $path);
         $path = '/' . trim($path, '/');
 
         if (str_starts_with($path . '/', '/api/') && !str_starts_with($path . '/', '/api/v3/')) {

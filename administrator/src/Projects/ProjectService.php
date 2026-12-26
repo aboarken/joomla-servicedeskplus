@@ -13,10 +13,12 @@ namespace SdpPortal\Component\ServiceDeskPlus\Administrator\Projects;
 use Psr\Log\LoggerInterface;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Api\SdpClient;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Api\SdpException;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Audit\AuditCounterInterface;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Audit\AuditLogInterface;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Cache\UserCacheInterface;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Identity\Identity;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Requests\RequestTask;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\Security\DecisionLock;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Support\HtmlText;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Support\SdpFields;
 
@@ -37,7 +39,7 @@ final class ProjectService
     public const ROLE_OWNER = 'Owner';
 
     /** Bump when Project or ProjectDetail change shape, so older cache entries are ignored. */
-    private const CACHE_VERSION = 'v10';
+    private const CACHE_VERSION = 'v11';
 
     private const FATAL = [SdpException::NETWORK, SdpException::AUTH, SdpException::NOT_CONFIGURED];
 
@@ -47,12 +49,61 @@ final class ProjectService
     /**
      * @param  \Closure(): SdpClient  $clientFactory
      */
+    /**
+     * Project pages a user may ask for per hour that turn out not to be theirs (or not to exist).
+     * After that, such pages answer "not found" without asking ServiceDesk Plus; the user's own
+     * projects keep opening.
+     */
+    public const MAX_MISSES_PER_HOUR = 30;
+
+    /**
+     * @param  \Closure(): SdpClient       $clientFactory
+     * @param  AuditCounterInterface|null  $counter      counts the user's refused project pages (null: no limit)
+     * @param  DecisionLock|null           $lock         one project read per user at a time (null: no lock)
+     * @param  int                         $concurrency  ServiceDesk Plus reads sent at once (Integration Settings)
+     */
     public function __construct(
         private readonly \Closure $clientFactory,
         private readonly UserCacheInterface $cache,
         private readonly AuditLogInterface $audit,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly ?AuditCounterInterface $counter = null,
+        private readonly ?DecisionLock $lock = null,
+        private readonly int $concurrency = SdpClient::DEFAULT_CONCURRENCY
     ) {
+    }
+
+    /**
+     * Run $work for this user alone: parallel page loads of one user wait for the first, and then
+     * find its result in the cache instead of asking ServiceDesk Plus again.
+     *
+     * @template T
+     * @param  \Closure(): T  $work
+     * @return T
+     */
+    private function alone(Identity $identity, \Closure $work): mixed
+    {
+        return $this->lock !== null ? $this->lock->run('projects:' . $identity->joomlaUserId, $work) : $work();
+    }
+
+    /** A project page that is not the user's: remembered for the cache time, and counted. */
+    private function refuse(Identity $identity, string $cacheKey, string $projectId): never
+    {
+        $this->audit->record($identity->joomlaUserId, 'project.view', AuditLogInterface::RESULT_DENIED, null, null, 'project:' . $projectId);
+        $this->cache->set($identity, $cacheKey, ['notFound' => true]);
+
+        throw new ProjectNotFound();
+    }
+
+    /** Whether the user asked for too many project pages that were not theirs in the last hour. */
+    private function tooManyMisses(Identity $identity): bool
+    {
+        return $this->counter !== null && $this->counter->countSince(
+            $identity->joomlaUserId,
+            'project.view',
+            new \DateTimeImmutable('-1 hour', new \DateTimeZone('UTC')),
+            [AuditLogInterface::RESULT_DENIED]
+        ) >= self::MAX_MISSES_PER_HOUR;
     }
 
     /**
@@ -61,6 +112,12 @@ final class ProjectService
      * @throws SdpException
      */
     public function listForUser(Identity $identity): array
+    {
+        return $this->alone($identity, fn (): array => $this->readList($identity));
+    }
+
+    /** @return list<Project> */
+    private function readList(Identity $identity): array
     {
         $cacheKey = 'projects:' . self::CACHE_VERSION . ':list';
         $cached   = $this->cache->get($identity, $cacheKey);
@@ -73,10 +130,10 @@ final class ProjectService
         $client  = ($this->clientFactory)();
         $rows    = array_values(array_filter(
             $client->listAllProjects(self::MAX_PROJECTS),
-            static fn (array $p): bool => (bool) preg_match('/^[1-9][0-9]{0,19}$/', SdpFields::string($p, 'id'))
+            static fn (array $p): bool => (bool) preg_match('/^[1-9][0-9]{0,19}$/D', SdpFields::string($p, 'id'))
                 && !filter_var($p['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN)
         ));
-        $members = $client->getProjectPartMany(array_map(static fn (array $p): string => SdpFields::string($p, 'id'), $rows), 'members');
+        $members = $client->getProjectPartMany(array_map(static fn (array $p): string => SdpFields::string($p, 'id'), $rows), 'members', $this->concurrency);
         $mine    = [];
 
         foreach ($rows as $row) {
@@ -120,11 +177,27 @@ final class ProjectService
             throw new ProjectNotFound();
         }
 
+        return $this->alone($identity, fn (): ProjectDetail => $this->readDetail($identity, $projectId));
+    }
+
+    private function readDetail(Identity $identity, string $projectId): ProjectDetail
+    {
         $cacheKey = 'project:' . self::CACHE_VERSION . ':' . $projectId;
         $cached   = $this->cache->get($identity, $cacheKey);
 
         if ($cached !== null) {
+            // A refusal is remembered too, so asking again costs ServiceDesk Plus nothing.
+            if (($cached['notFound'] ?? false) === true) {
+                throw new ProjectNotFound();
+            }
+
             return ProjectDetail::fromArray($cached);
+        }
+
+        // Past the limit, only projects of the user's own list are still looked up (the list is
+        // cached, and read here without taking the user's lock a second time).
+        if ($this->tooManyMisses($identity) && !\in_array($projectId, array_map(static fn (Project $p): string => $p->id, $this->readList($identity)), true)) {
+            throw new ProjectNotFound();
         }
 
         $client = ($this->clientFactory)();
@@ -132,27 +205,25 @@ final class ProjectService
         try {
             $project = $client->getProject($projectId);
         } catch (SdpException $e) {
-            if (\in_array($e->getKind(), [SdpException::NOT_FOUND, SdpException::VALIDATION], true)) {
-                throw new ProjectNotFound();
+            if (\in_array($e->getKind(), self::FATAL, true)) {
+                throw $e;
             }
 
-            throw $e;
+            // Missing, or one the API technician may not read: the same answer as "not yours".
+            $this->refuse($identity, $cacheKey, $projectId);
         }
 
         $members = $this->part($client, $projectId, 'members');
         $roles   = $this->rolesOf($project, $members, $identity->sdpUserId());
 
         if ($roles === null) {
-            $this->audit->record($identity->joomlaUserId, 'project.view', AuditLogInterface::RESULT_DENIED, null, null, 'project:' . $projectId);
-            $this->cache->clear($identity, $cacheKey);
-
-            throw new ProjectNotFound();
+            $this->refuse($identity, $cacheKey, $projectId);
         }
 
         $milestoneRows = array_values(array_filter(
             $this->part($client, $projectId, 'milestones'),
             static fn (array $row): bool => !filter_var($row['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN)
-                && (bool) preg_match('/^[1-9][0-9]{0,19}$/', SdpFields::string($row, 'id'))
+                && (bool) preg_match('/^[1-9][0-9]{0,19}$/D', SdpFields::string($row, 'id'))
         ));
 
         $milestoneTasks = $this->milestoneTasks($client, $projectId, array_map(static fn (array $r): string => SdpFields::string($r, 'id'), $milestoneRows));
@@ -222,7 +293,14 @@ final class ProjectService
         }
 
         // Membership of the project, checked again (or from the user's own recent check).
-        $project = $this->getForUser($identity, $projectId)->project;
+        $detail  = $this->getForUser($identity, $projectId);
+        $project = $detail->project;
+
+        // Only a milestone that the project's own list holds: the milestone's page is never
+        // trusted to say which project it belongs to.
+        if (!\in_array($milestoneId, array_column($detail->milestones, 'sdpId'), true)) {
+            throw new ProjectNotFound();
+        }
 
         $cacheKey = 'milestone:' . self::CACHE_VERSION . ':' . $project->id . ':' . $milestoneId;
         $cached   = $this->cache->get($identity, $cacheKey);
@@ -236,11 +314,11 @@ final class ProjectService
         try {
             $row = $client->getMilestone($project->id, $milestoneId);
         } catch (SdpException $e) {
-            if (\in_array($e->getKind(), [SdpException::NOT_FOUND, SdpException::VALIDATION], true)) {
-                throw new ProjectNotFound();
+            if (\in_array($e->getKind(), self::FATAL, true)) {
+                throw $e;
             }
 
-            throw $e;
+            throw new ProjectNotFound();
         }
 
         // The milestone must belong to this project.
@@ -278,7 +356,7 @@ final class ProjectService
     {
         $out = [];
 
-        foreach ($client->getMilestoneTasksMany($projectId, $milestoneIds) as $milestoneId => $rows) {
+        foreach ($client->getMilestoneTasksMany($projectId, $milestoneIds, $this->concurrency) as $milestoneId => $rows) {
             if ($rows instanceof SdpException) {
                 if (\in_array($rows->getKind(), self::FATAL, true)) {
                     throw $rows;

@@ -61,7 +61,7 @@ final class AssetPath
         $value = self::get($data, $path);
         $ms    = \is_array($value) ? ($value['value'] ?? null) : $value;
 
-        if (!\is_scalar($ms) || !preg_match('/^[0-9]{10,16}$/', (string) $ms)) {
+        if (!\is_scalar($ms) || !preg_match('/^[0-9]{10,16}$/D', (string) $ms)) {
             return null;
         }
 

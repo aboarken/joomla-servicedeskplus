@@ -44,7 +44,7 @@ final class ListInfo
             throw new \InvalidArgumentException('sort_order must be asc or desc');
         }
 
-        if ($sortField !== null && !preg_match('/^[a-z0-9_.]{1,64}$/', $sortField)) {
+        if ($sortField !== null && !preg_match('/^[a-z0-9_.]{1,64}$/D', $sortField)) {
             throw new \InvalidArgumentException('Invalid sort_field');
         }
     }

@@ -80,7 +80,7 @@ final class EndpointsController extends BaseController
         $criteria = null;
 
         if ($field !== '' || $value !== '') {
-            if (!preg_match('/^[a-z0-9_]{1,60}(\.[a-z0-9_]{1,60}){0,3}$/', $field) || $value === '') {
+            if (!preg_match('/^[a-z0-9_]{1,60}(\.[a-z0-9_]{1,60}){0,3}$/D', $field) || $value === '') {
                 $this->failCheck($form, 'COM_SERVICEDESKPLUS_ENDPOINTS_ERR_SEARCH');
 
                 return;

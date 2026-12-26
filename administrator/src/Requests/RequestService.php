@@ -232,7 +232,19 @@ final class RequestService
             $criteria[] = ['field' => 'is_service_request', 'condition' => 'is', 'value' => $service, 'logical_operator' => 'AND'];
         }
 
-        return $client->listRequests(new ListInfo(rowCount: 1, startIndex: 1, searchCriteria: $criteria, getTotalCount: true))->totalCount;
+        $page = $client->listRequests(new ListInfo(rowCount: 1, startIndex: 1, searchCriteria: $criteria, getTotalCount: true));
+
+        // A build that ignores the requester criterion would count everyone's requests: when the
+        // row it returns names another requester, the count is not the user's and is left out.
+        $first = $page->items[0] ?? null;
+
+        if (\is_array($first) && SdpFields::id($first, 'requester') !== null && !self::isOwnedBy($first, $sdpUserId)) {
+            $this->logger->warning('ServiceDesk Plus returned a request of another requester for a count by requester; the count is not shown.');
+
+            return null;
+        }
+
+        return $page->totalCount;
     }
 
     /**

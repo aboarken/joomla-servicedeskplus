@@ -168,4 +168,31 @@ final class RequestStatusTest extends SdpTestCase
         self::assertSame(1, $stats->category['none']);
         self::assertTrue(RequestStats::fromArray($stats->toArray())->chartsTruncated);
     }
+
+    public function testACountThatComesWithSomeoneElsesRequestIsNotShown(): void
+    {
+        // A server that ignores the requester criterion: every count is everyone's, with a row of user 502.
+        $service = $this->service(static fn (): TransportResponse => FakeTransport::json([
+            'requests'  => [['id' => '9', 'requester' => ['id' => '502'], 'status' => ['name' => 'Closed']]],
+            'list_info' => ['has_more_rows' => false, 'total_count' => 4321],
+        ]));
+        $stats = $service->statsForUser(Identity::matched(7, '501'));
+
+        foreach (['resolved', 'closed', 'canceled'] as $bucket) {
+            self::assertNull($stats->counted[$bucket]['total']);
+        }
+
+        // And the foreign rows are in no chart or figure.
+        self::assertSame(0, array_sum($stats->age) + $stats->incident['total'] + $stats->service['total']);
+    }
+
+    public function testACountOfTheUsersOwnRequestsIsShown(): void
+    {
+        $service = $this->service(static fn (): TransportResponse => FakeTransport::json([
+            'requests'  => [['id' => '9', 'requester' => ['id' => '501'], 'status' => ['name' => 'Closed']]],
+            'list_info' => ['has_more_rows' => false, 'total_count' => 12],
+        ]));
+
+        self::assertSame(12, $service->statsForUser(Identity::matched(7, '501'))->counted['closed']['total']);
+    }
 }

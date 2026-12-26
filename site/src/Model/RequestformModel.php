@@ -29,7 +29,7 @@ final class RequestformModel extends BaseModel
         $id  = $app->getUserState(self::CREATED_KEY);
         $app->setUserState(self::CREATED_KEY, null);
 
-        return \is_string($id) && preg_match('/^[0-9]{1,20}$/', $id) ? $id : null;
+        return \is_string($id) && preg_match('/^[0-9]{1,20}$/D', $id) ? $id : null;
     }
 
     /**

@@ -76,7 +76,7 @@ final class PastLoan
         $serial = AssetPath::text($asset, 'org_serial_number');
 
         return [
-            'id'     => preg_match('/^[0-9]{1,20}$/', $id) ? $id : '',
+            'id'     => preg_match('/^[0-9]{1,20}$/D', $id) ? $id : '',
             'name'   => mb_substr(AssetPath::text($asset, 'name'), 0, 200),
             'type'   => mb_substr((new LoanAssetConfig())->productType($asset), 0, 100),
             'model'  => mb_substr(AssetPath::text($asset, 'product.name'), 0, 200),

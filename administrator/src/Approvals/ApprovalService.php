@@ -186,7 +186,7 @@ final class ApprovalService
         foreach ($records as $record) {
             $entityId = SdpFields::string($record, 'id');
 
-            if (preg_match('/^[0-9]{1,20}$/', $entityId) && !self::isClosed($record)) {
+            if (preg_match('/^[0-9]{1,20}$/D', $entityId) && !self::isClosed($record)) {
                 $open[$entityId] = $record;
             }
         }
@@ -206,7 +206,7 @@ final class ApprovalService
 
             $level = $this->currentLevel($result);
 
-            if ($level !== null && $this->isOpenLevel($level) && preg_match('/^[0-9]{1,20}$/', SdpFields::string($level, 'id'))) {
+            if ($level !== null && $this->isOpenLevel($level) && preg_match('/^[0-9]{1,20}$/D', SdpFields::string($level, 'id'))) {
                 $levels[(string) $entityId] = $level;
             }
         }
@@ -324,7 +324,7 @@ final class ApprovalService
             $levelId    = SdpFields::string($level, 'id');
             $approvalId = SdpFields::string($item, 'id');
 
-            if (!preg_match('/^[0-9]{1,20}$/', $entityId . '') || !preg_match('/^[0-9]{1,20}$/', $levelId) || !preg_match('/^[0-9]{1,20}$/', $approvalId)) {
+            if (!preg_match('/^[0-9]{1,20}$/D', $entityId . '') || !preg_match('/^[0-9]{1,20}$/D', $levelId) || !preg_match('/^[0-9]{1,20}$/D', $approvalId)) {
                 continue;
             }
 
@@ -448,7 +448,7 @@ final class ApprovalService
         foreach ($rows as $row) {
             $id = SdpFields::string($row, 'id');
 
-            if (!preg_match('/^[0-9]{1,20}$/', $id)) {
+            if (!preg_match('/^[0-9]{1,20}$/D', $id)) {
                 continue;
             }
 
@@ -643,7 +643,7 @@ final class ApprovalService
 
             if (
                 SdpFields::id($candidate, 'approver') === $accountId
-                && preg_match('/^[0-9]{1,20}$/', $id)
+                && preg_match('/^[0-9]{1,20}$/D', $id)
                 && ($this->isPendingStatus($candidate) || $state === 'to be sent')
                 && ($found === null || (int) $id > (int) $found)
             ) {
@@ -810,7 +810,7 @@ final class ApprovalService
                 $added = true;
 
                 // The id of the new entry from the answer, else from the level read again.
-                $accountApprovalId = preg_match('/^[0-9]{1,20}$/', SdpFields::string($answer, 'id'))
+                $accountApprovalId = preg_match('/^[0-9]{1,20}$/D', SdpFields::string($answer, 'id'))
                     ? SdpFields::string($answer, 'id')
                     : $this->openAccountEntry($client, $requestId, $levelId, $accountId, $module);
             }
@@ -1034,7 +1034,7 @@ final class ApprovalService
             foreach ($this->client()->findUsersByEmail($email) as $user) {
                 $id = SdpFields::string($user, 'id');
 
-                if (mb_strtolower(trim(SdpFields::string($user, 'email_id'))) === $email && preg_match('/^[0-9]{1,20}$/', $id)) {
+                if (mb_strtolower(trim(SdpFields::string($user, 'email_id'))) === $email && preg_match('/^[0-9]{1,20}$/D', $id)) {
                     $found[$id] = true;
                 }
             }
@@ -1090,7 +1090,7 @@ final class ApprovalService
             foreach ($this->client()->getApprovals($entityId, $levelId, $module) as $approval) {
                 $id = SdpFields::string($approval, 'id');
 
-                if ($id !== $approvalId && $this->isMine($approval, $identity->sdpUserId()) && $this->isPendingStatus($approval) && preg_match('/^[0-9]{1,20}$/', $id)) {
+                if ($id !== $approvalId && $this->isMine($approval, $identity->sdpUserId()) && $this->isPendingStatus($approval) && preg_match('/^[0-9]{1,20}$/D', $id)) {
                     $ids[] = $id;
                 }
             }
@@ -1358,7 +1358,7 @@ final class ApprovalService
 
     private function safeId(string $id): ?string
     {
-        return preg_match('/^[0-9]{1,20}$/', $id) ? $id : null;
+        return preg_match('/^[0-9]{1,20}$/D', $id) ? $id : null;
     }
 
     private function client(): SdpClient

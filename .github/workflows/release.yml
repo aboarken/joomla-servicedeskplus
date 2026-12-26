@@ -119,6 +119,42 @@ jobs:
             dist/changelog.xml
           if-no-files-found: error
 
+  # The package job uses the runner's PHP (8.3). This one repeats the syntax check and the unit
+  # tests on the newer PHP versions, with every deprecation shown and treated as a failure.
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5', '8.6']
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, pinned to the commit
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.sha }}
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0, pinned to the commit
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, openssl
+          coverage: none
+          ini-values: error_reporting=-1
+
+      - name: Lint PHP
+        run: |
+          php -v | head -n1
+          find administrator site script.php tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Unit tests
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          vendor/bin/phpunit --display-deprecations --display-warnings --display-notices --fail-on-deprecation --fail-on-warning --fail-on-notice
+
   publish:
     needs: package
     if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')

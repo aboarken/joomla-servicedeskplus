@@ -17,6 +17,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Controller\EndpointsController;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Discovery\Diagnostics;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Discovery\EndpointCatalog;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\View\AdminUi;
 
 /**
  * Find Endpoints. Shows the last run (warnings, Server and API key cards, the endpoints the portal
@@ -54,10 +55,13 @@ final class HtmlView extends BaseHtmlView
         $toolbar->linkButton('settings', 'COM_SERVICEDESKPLUS_SUBMENU_SETTINGS')
             ->url('index.php?option=com_servicedeskplus&view=integrationsettings')
             ->icon('icon-cog');
-        $toolbar->linkButton('close', 'JTOOLBAR_CLOSE')
+        // "btn-danger" gives Joomla's own Close look (red icon, red on hover).
+        $toolbar->linkButton('cancel', 'JTOOLBAR_CLOSE')
             ->url('index.php')
+            ->buttonClass('btn btn-danger')
             ->icon('icon-times');
         $toolbar->preferences('com_servicedeskplus');
+        $toolbar->help('', false, AdminUi::HELP_URL);
 
         $assets = $this->getDocument()->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('com_servicedeskplus');
@@ -109,7 +113,7 @@ final class HtmlView extends BaseHtmlView
             Diagnostics::DENIED  => 'bg-danger',
             Diagnostics::MISSING => 'bg-secondary',
             Diagnostics::ERROR   => 'bg-warning text-dark',
-            default              => 'bg-light text-dark border',
+            default              => 'bg-secondary',
         };
     }
 }

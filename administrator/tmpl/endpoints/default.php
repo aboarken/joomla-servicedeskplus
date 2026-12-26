@@ -11,6 +11,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Discovery\Diagnostics;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Discovery\EndpointCatalog;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\View\AdminUi;
 
 /** @var \SdpPortal\Component\ServiceDeskPlus\Administrator\View\Endpoints\HtmlView $this */
 
@@ -20,7 +21,10 @@ $check  = $this->check;
 $run    = $this->run;
 $res    = $run['result'] ?? null;
 $e      = fn (string $t): string => $this->escape($t);
-$status = fn (?string $s): string => '<span class="badge ' . $this::badge($s) . '">' . Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_STATUS_' . strtoupper($s ?? 'none')) . '</span>';
+$icons  = [Diagnostics::OK => 'icon-check', Diagnostics::DENIED => 'icon-lock', Diagnostics::MISSING => 'icon-times', Diagnostics::ERROR => 'icon-exclamation-triangle'];
+$status = fn (?string $s): string => AdminUi::badge($this::badge($s), $icons[$s ?? ''] ?? 'icon-minus', Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_STATUS_' . strtoupper($s ?? 'none')));
+// Card heading with Joomla's icon in front, as the cards of the Home Dashboard.
+$heading = static fn (string $icon, string $key): string => '<h2 class="card-header"><span class="' . $icon . '" aria-hidden="true"></span> ' . Text::_($key) . '</h2>';
 $types  = [
     'date' => 'COM_SERVICEDESKPLUS_ENDPOINTS_TYPE_DATE', 'datetime' => 'COM_SERVICEDESKPLUS_ENDPOINTS_TYPE_DATETIME', 'time' => 'COM_SERVICEDESKPLUS_ENDPOINTS_TYPE_TIME',
     'number' => 'COM_SERVICEDESKPLUS_ENDPOINTS_TYPE_NUMBER', 'bool' => 'COM_SERVICEDESKPLUS_ENDPOINTS_TYPE_BOOL', 'text' => 'COM_SERVICEDESKPLUS_ENDPOINTS_TYPE_TEXT',
@@ -34,10 +38,15 @@ $detail = function (array $row) use ($e): string {
     return $e(Text::sprintf('COM_SERVICEDESKPLUS_ENDPOINTS_ROWS_TOTAL', (int) $row['rows'], $row['total'] === null ? '—' : (string) (int) $row['total']));
 };
 ?>
-<div class="sdp-endpoints">
+<div class="row">
+<div class="col-md-12">
+<div id="j-main-container" class="j-main-container sdp-endpoints">
+    <section class="card mb-3">
+        <?php echo $heading('icon-search', 'COM_SERVICEDESKPLUS_ENDPOINTS_BUTTON'); ?>
+        <div class="card-body">
     <p><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_INTRO'); ?></p>
 
-    <form method="post" action="<?php echo $action; ?>" name="adminForm" id="adminForm" class="row g-2 align-items-end mb-3">
+    <form method="post" action="<?php echo $action; ?>" name="adminForm" id="adminForm" class="row g-2 align-items-end">
         <input type="hidden" name="task" value="endpoints.run">
         <?php echo $token; ?>
         <div class="col-12 col-md-9">
@@ -46,29 +55,29 @@ $detail = function (array $row) use ($e): string {
         </div>
         <div class="col-12 col-md-3"><button class="btn btn-primary w-100" type="submit" id="sdp-diag-run"><span class="icon-search" aria-hidden="true"></span> <?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_BUTTON'); ?></button></div>
     </form>
+        </div>
+    </section>
 
     <?php if ($res === null) : ?>
-        <div class="alert alert-info"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_NOT_RUN'); ?></div>
+        <?php echo AdminUi::alert('info', Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_NOT_RUN')); ?>
     <?php else :
         $srv  = $run['server'];
         $prt  = $run['portal'];
         $conn = $res['connection'];
         ?>
         <?php foreach ($this->warnings() as $warning) : ?>
-            <div class="alert alert-warning"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_WARN_' . $warning); ?></div>
+            <?php echo AdminUi::alert('warning', Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_WARN_' . $warning)); ?>
         <?php endforeach; ?>
         <?php if (!$conn['ok']) : ?>
-            <div class="alert alert-danger">
-                <?php echo Text::_($conn['kind'] !== '' ? 'COM_SERVICEDESKPLUS_ENDPOINTS_KIND_' . strtoupper($conn['kind']) : 'COM_SERVICEDESKPLUS_ENDPOINTS_RUN_FAILED'); ?>
-                <div class="small"><code><?php echo $e((string) $conn['error']); ?></code></div>
-            </div>
+            <?php echo AdminUi::alert('danger', Text::_($conn['kind'] !== '' ? 'COM_SERVICEDESKPLUS_ENDPOINTS_KIND_' . strtoupper($conn['kind']) : 'COM_SERVICEDESKPLUS_ENDPOINTS_RUN_FAILED')
+                . '<div class="small"><code>' . $e((string) $conn['error']) . '</code></div>'); ?>
         <?php endif; ?>
 
         <div class="row g-3 mb-3">
             <div class="col-lg-6">
                 <section class="card h-100">
+                    <?php echo $heading('icon-database', 'COM_SERVICEDESKPLUS_ENDPOINTS_SERVER'); ?>
                     <div class="card-body">
-                        <h2 class="h5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_SERVER'); ?></h2>
                         <dl class="row mb-0">
                             <dt class="col-sm-5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_ADDRESS'); ?></dt>
                             <dd class="col-sm-7"><code><?php echo $e((string) $srv['url']); ?></code>
@@ -92,13 +101,13 @@ $detail = function (array $row) use ($e): string {
             </div>
             <div class="col-lg-6">
                 <section class="card h-100">
+                    <?php echo $heading('icon-key', 'COM_SERVICEDESKPLUS_ENDPOINTS_KEY'); ?>
                     <div class="card-body">
-                        <h2 class="h5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_KEY'); ?></h2>
                         <dl class="row mb-0">
                             <dt class="col-sm-5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_KEY_STATUS'); ?></dt>
                             <dd class="col-sm-7"><?php echo $conn['ok']
-                                ? '<span class="badge bg-success">' . Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_KEY_ACCEPTED') . '</span>'
-                                : '<span class="badge bg-danger">' . Text::_($conn['kind'] !== '' ? 'COM_SERVICEDESKPLUS_ENDPOINTS_KIND_' . strtoupper($conn['kind']) : 'COM_SERVICEDESKPLUS_ENDPOINTS_STATUS_ERROR') . '</span>'; ?></dd>
+                                ? AdminUi::badge('bg-success', 'icon-check', Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_KEY_ACCEPTED'))
+                                : AdminUi::badge('bg-danger', 'icon-times', Text::_($conn['kind'] !== '' ? 'COM_SERVICEDESKPLUS_ENDPOINTS_KIND_' . strtoupper($conn['kind']) : 'COM_SERVICEDESKPLUS_ENDPOINTS_STATUS_ERROR')); ?></dd>
                             <dt class="col-sm-5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_VISIBLE'); ?></dt>
                             <dd class="col-sm-7"><?php echo $conn['total'] === null ? '—' : (int) $conn['total']; ?></dd>
                             <dt class="col-sm-5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_ACCOUNT'); ?></dt>
@@ -117,10 +126,11 @@ $detail = function (array $row) use ($e): string {
 
         <?php if ($res['portal'] !== []) : ?>
             <section class="card mb-3">
+                <?php echo $heading('icon-list', 'COM_SERVICEDESKPLUS_ENDPOINTS_USES'); ?>
                 <div class="card-body">
-                    <h2 class="h5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_USES'); ?></h2>
                     <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-0">
+                        <table class="table itemList align-middle mb-0">
+                            <caption class="visually-hidden"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_USES'); ?></caption>
                             <thead><tr>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_ENDPOINT'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_USED_FOR'); ?></th>
@@ -147,8 +157,8 @@ $detail = function (array $row) use ($e): string {
 
         <?php if ($res['requester'] !== null) : ?>
             <section class="card mb-3">
+                <?php echo $heading('icon-user', 'COM_SERVICEDESKPLUS_ENDPOINTS_REQUESTER'); ?>
                 <div class="card-body">
-                    <h2 class="h5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_REQUESTER'); ?></h2>
                     <dl class="row mb-0">
                         <?php foreach ($res['requester'] as $line) : ?>
                             <?php if ($line['value'] === '') : ?>
@@ -164,18 +174,19 @@ $detail = function (array $row) use ($e): string {
         <?php endif; ?>
 
         <?php if ($res['stopped'] && $conn['ok']) : ?>
-            <div class="alert alert-warning"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_STOPPED'); ?></div>
+            <?php echo AdminUi::alert('warning', Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_STOPPED')); ?>
         <?php endif; ?>
 
     <?php endif; ?>
 
     <section class="card mb-3" id="sdp-advanced">
-        <h2 class="card-header h5 mb-0"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_ADVANCED'); ?></h2>
+        <?php echo $heading('icon-wrench', 'COM_SERVICEDESKPLUS_ENDPOINTS_ADVANCED'); ?>
         <div class="card-body">
             <h3 class="h5"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_OTHERS'); ?></h3>
             <p class="small text-muted"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_STEP1_HELP'); ?></p>
             <div class="table-responsive">
-                <table class="table table-striped table-sm align-middle">
+                <table class="table itemList align-middle">
+                    <caption class="visually-hidden"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_OTHERS'); ?></caption>
                     <thead><tr>
                         <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_PATH'); ?></th>
                         <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_SUMMARY'); ?></th>
@@ -187,15 +198,17 @@ $detail = function (array $row) use ($e): string {
                     <?php foreach ($this->others() as $ep) : ?>
                         <tr>
                             <th scope="row"><code><?php echo $e((string) $ep['path']); ?></code></th>
-                            <td class="small"><span class="text-muted"><?php echo $e((string) $ep['section']); ?>:</span> <?php echo $e((string) $ep['summary']); ?>
+                            <td><span class="text-muted"><?php echo $e((string) $ep['section']); ?>:</span>
                                 <?php if ($ep['doc'] !== '') : ?>
-                                    <a href="<?php echo $e((string) $ep['doc']); ?>" target="_blank" rel="noopener noreferrer"><span class="icon-out-2" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::sprintf('COM_SERVICEDESKPLUS_ENDPOINTS_DOC_LINK', $e((string) $ep['summary'])); ?></span></a>
+                                    <a href="<?php echo $e((string) $ep['doc']); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo Text::sprintf('COM_SERVICEDESKPLUS_ENDPOINTS_DOC_LINK', $e((string) $ep['summary'])); ?>"><?php echo $e((string) $ep['summary']); ?></a>
+                                <?php else : ?>
+                                    <?php echo $e((string) $ep['summary']); ?>
                                 <?php endif; ?>
                             </td>
                             <td><?php echo $status($ep['status']); ?></td>
                             <td class="small"><?php echo $ep['status'] === null ? '' : ($ep['status'] === Diagnostics::OK ? ($ep['total'] === null ? '' : Text::sprintf('COM_SERVICEDESKPLUS_ENDPOINTS_TOTAL', (int) $ep['total'])) : $e((string) $ep['error'])); ?></td>
                             <td class="text-nowrap">
-                                <a class="btn btn-sm btn-outline-primary" href="<?php echo Route::_('index.php?option=com_servicedeskplus&view=endpoints&' . http_build_query(['use' => $ep['path']])); ?>#sdp-check"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_SELECT'); ?></a>
+                                <a class="btn btn-sm btn-secondary" href="<?php echo Route::_('index.php?option=com_servicedeskplus&view=endpoints&' . http_build_query(['use' => $ep['path']])); ?>#sdp-check"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_SELECT'); ?></a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -237,7 +250,7 @@ $detail = function (array $row) use ($e): string {
             <label class="form-label" for="sdp-rows"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_ROWS'); ?></label>
             <input class="form-control" type="number" min="1" max="50" id="sdp-rows" name="rows" value="<?php echo $form['rows']; ?>">
         </div>
-        <div class="col-6 col-lg-1"><button class="btn btn-primary w-100" type="submit"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_CHECK'); ?></button></div>
+        <div class="col-6 col-lg-1"><button class="btn btn-primary w-100 text-nowrap px-1" type="submit"><span class="icon-check" aria-hidden="true"></span> <?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_CHECK'); ?></button></div>
         <p class="col-12 small text-muted mb-0"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_CHECK_HELP'); ?></p>
     </form>
 
@@ -246,10 +259,10 @@ $detail = function (array $row) use ($e): string {
             ? Text::sprintf('COM_SERVICEDESKPLUS_ENDPOINTS_RESULT_ONE', $e((string) $check['path']), $e((string) $check['key']))
             : Text::sprintf('COM_SERVICEDESKPLUS_ENDPOINTS_RESULT', $e((string) $check['path']), (int) $check['count'], $check['total'] === null ? '—' : (int) $check['total'], $e((string) $check['key'] ?: '—')); ?></h4>
         <?php if ($check['fields'] === []) : ?>
-            <div class="alert alert-info"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_NO_ROWS'); ?></div>
+            <?php echo AdminUi::alert('info', Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_NO_ROWS')); ?>
         <?php else : ?>
             <div class="table-responsive mb-3">
-                <table class="table table-striped table-sm">
+                <table class="table itemList">
                     <caption class="visually-hidden"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_FIELDS'); ?></caption>
                     <thead><tr>
                         <th scope="col"><?php echo Text::_('COM_SERVICEDESKPLUS_ENDPOINTS_FIELD'); ?></th>
@@ -275,16 +288,18 @@ $detail = function (array $row) use ($e): string {
 
     <?php if ($res !== null) : ?>
         <section class="card mb-3" id="sdp-diag">
+            <?php echo $heading('icon-file-alt', 'COM_SERVICEDESKPLUS_DIAG_REPORT'); ?>
             <div class="card-body">
-                <h2 class="h5"><?php echo Text::_('COM_SERVICEDESKPLUS_DIAG_REPORT'); ?></h2>
                 <textarea class="form-control font-monospace small" id="sdp-diag-report" rows="12" readonly aria-label="<?php echo $e(Text::_('COM_SERVICEDESKPLUS_DIAG_REPORT')); ?>"><?php echo $e((string) $run['report']); ?></textarea>
                 <form method="post" action="<?php echo $action; ?>" class="mt-2">
                     <input type="hidden" name="task" value="endpoints.download">
                     <?php echo $token; ?>
-                    <button class="btn btn-secondary" type="submit"><span class="icon-download" aria-hidden="true"></span> <?php echo Text::_('COM_SERVICEDESKPLUS_DIAG_DOWNLOAD'); ?></button>
+                    <button class="btn btn-primary" type="submit"><span class="icon-download" aria-hidden="true"></span> <?php echo Text::_('COM_SERVICEDESKPLUS_DIAG_DOWNLOAD'); ?></button>
                 </form>
                 <p class="small text-muted mt-2 mb-0"><?php echo Text::_('COM_SERVICEDESKPLUS_DIAG_PRIVACY'); ?></p>
             </div>
         </section>
     <?php endif; ?>
+</div>
+</div>
 </div>

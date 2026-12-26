@@ -19,7 +19,7 @@ namespace SdpPortal\Component\ServiceDeskPlus\Administrator\Api;
  */
 final class SslPin
 {
-    private const ONE = '/^sha256\/\/[A-Za-z0-9+\/]{43}=$/';
+    private const ONE = '/^sha256\/\/[A-Za-z0-9+\/]{43}=$/D';
 
     /**
      * Validate and normalise a pin list. Returns '' for empty input.

@@ -33,7 +33,7 @@ final class SdpFields
         $value = $entity[$key] ?? null;
         $id    = \is_array($value) ? ($value['id'] ?? null) : null;
 
-        return \is_scalar($id) && preg_match('/^[0-9]{1,20}$/', (string) $id) ? (string) $id : null;
+        return \is_scalar($id) && preg_match('/^[0-9]{1,20}$/D', (string) $id) ? (string) $id : null;
     }
 
     /**
@@ -160,7 +160,7 @@ final class SdpFields
         $value = $entity[$key] ?? null;
         $ms    = \is_array($value) ? ($value['value'] ?? null) : $value;
 
-        if (!\is_scalar($ms) || !preg_match('/^[0-9]{10,16}$/', (string) $ms)) {
+        if (!\is_scalar($ms) || !preg_match('/^[0-9]{10,16}$/D', (string) $ms)) {
             return null;
         }
 

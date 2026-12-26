@@ -21,10 +21,10 @@ namespace SdpPortal\Component\ServiceDeskPlus\Administrator\Discovery;
 final class FieldInspector
 {
     /** Field paths whose texts may be shown: the lookup itself or its .name. */
-    private const STATUS_PATH = '/(^|\.)(status|approval_status|priority|urgency|impact|request_type|mode|level|state|stage|asset_state|product_type|type|approval_level|risk|change_type|release_type)(\.name)?$/';
+    private const STATUS_PATH = '/(^|\.)(status|approval_status|priority|urgency|impact|request_type|mode|level|state|stage|asset_state|product_type|type|approval_level|risk|change_type|release_type)(\.name)?$/D';
 
     /** Path segments that belong to a person: texts under them are never shown. */
-    private const PERSONAL = '/^(requester|user|users|technician|approver|owner|on_behalf_of|contact|vendor|created_by|updated_by|last_updated_by|deleted_by|approved_by|rejected_by|resolved_by|closed_by|assigned_by|sent_by|from|to|cc|reporter|initiator|.*_by)$/';
+    private const PERSONAL = '/^(requester|user|users|technician|approver|owner|on_behalf_of|contact|vendor|created_by|updated_by|last_updated_by|deleted_by|approved_by|rejected_by|resolved_by|closed_by|assigned_by|sent_by|from|to|cc|reporter|initiator|.*_by)$/D';
 
     /**
      * @param list<array<mixed>> $rows
@@ -89,7 +89,7 @@ final class FieldInspector
     private static function walk(array $row, string $prefix, int $depth, array &$seen): void
     {
         foreach ($row as $key => $value) {
-            if (!\is_string($key) || !preg_match('/^[A-Za-z0-9_]{1,60}$/', $key)) {
+            if (!\is_string($key) || !preg_match('/^[A-Za-z0-9_]{1,60}$/D', $key)) {
                 continue;
             }
 
@@ -136,7 +136,7 @@ final class FieldInspector
     /** ServiceDesk Plus dates: {"value": "<epoch ms>", "display_value": "..."}. */
     private static function isDateObject(array $value): bool
     {
-        return isset($value['value']) && \is_scalar($value['value']) && preg_match('/^[0-9]{10,16}$/', (string) $value['value'])
+        return isset($value['value']) && \is_scalar($value['value']) && preg_match('/^[0-9]{10,16}$/D', (string) $value['value'])
             && array_diff(array_keys($value), ['value', 'display_value']) === [];
     }
 
@@ -158,9 +158,9 @@ final class FieldInspector
 
         return match (true) {
             \in_array(strtolower($v), ['true', 'false'], true)                 => 'bool',
-            (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)                       => 'date',
+            (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/D', $v)                       => 'date',
             (bool) preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{1,2}:\d{2}/', $v)       => 'datetime',
-            (bool) preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $v)                  => 'time',
+            (bool) preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/D', $v)                  => 'time',
             is_numeric($v)                                                       => 'number',
             default                                                              => 'text',
         };

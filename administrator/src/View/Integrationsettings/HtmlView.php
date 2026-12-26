@@ -14,6 +14,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\View\AdminUi;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Model\IntegrationsettingsModel;
 
 final class HtmlView extends BaseHtmlView
@@ -45,10 +46,6 @@ final class HtmlView extends BaseHtmlView
 
         $this->addToolbar();
 
-        $assets = $this->getDocument()->getWebAssetManager();
-        $assets->getRegistry()->addExtensionRegistryFile('com_servicedeskplus');
-        $assets->useStyle('com_servicedeskplus.admin');
-
         parent::display($tpl);
     }
 
@@ -58,7 +55,7 @@ final class HtmlView extends BaseHtmlView
 
         $toolbar = $this->getDocument()->getToolbar();
 
-        $toolbar->apply('settings.save', 'JSAVE');
+        $toolbar->apply('settings.save');
 
         $toolbar->standardButton('test', 'COM_SERVICEDESKPLUS_TEST_CONNECTION')
             ->task('settings.test')
@@ -75,10 +72,13 @@ final class HtmlView extends BaseHtmlView
             ->icon('icon-search');
 
         // Leaves the component for the administrator dashboard; unsaved changes are discarded.
-        $toolbar->linkButton('close', 'JTOOLBAR_CLOSE')
+        // "btn-danger" gives Joomla's own Close look (red icon, red on hover).
+        $toolbar->linkButton('cancel', 'JTOOLBAR_CLOSE')
             ->url('index.php')
+            ->buttonClass('btn btn-danger')
             ->icon('icon-times');
 
         $toolbar->preferences('com_servicedeskplus');
+        $toolbar->help('', false, AdminUi::HELP_URL);
     }
 }

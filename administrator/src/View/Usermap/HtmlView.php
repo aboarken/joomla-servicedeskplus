@@ -15,6 +15,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\View\AdminUi;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Identity\UserMapping;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Model\UsermapModel;
 
@@ -39,6 +40,7 @@ final class HtmlView extends BaseHtmlView
         $toolbar = $this->getDocument()->getToolbar();
         $toolbar->save('usermap.save');
         $toolbar->cancel('usermap.cancel', 'JTOOLBAR_CANCEL');
+        $toolbar->help('', false, AdminUi::HELP_URL);
 
         parent::display($tpl);
     }

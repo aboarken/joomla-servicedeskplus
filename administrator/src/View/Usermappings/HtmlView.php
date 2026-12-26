@@ -15,6 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\View\AdminUi;
 use Joomla\Registry\Registry;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Model\UsermappingsModel;
 
@@ -49,10 +50,6 @@ final class HtmlView extends BaseHtmlView
 
         $this->addToolbar();
 
-        $assets = $this->getDocument()->getWebAssetManager();
-        $assets->getRegistry()->addExtensionRegistryFile('com_servicedeskplus');
-        $assets->useStyle('com_servicedeskplus.admin');
-
         parent::display($tpl);
     }
 
@@ -64,26 +61,33 @@ final class HtmlView extends BaseHtmlView
 
         $toolbar->addNew('usermap.add');
 
-        $toolbar->standardButton('confirm', 'COM_SERVICEDESKPLUS_MAPPING_CONFIRM')
-            ->task('usermap.confirm')
+        // Joomla's own "Actions" menu for the selected rows.
+        $actions = $toolbar->dropdownButton('status-group', 'JTOOLBAR_CHANGE_STATUS')
+            ->toggleSplit(false)
+            ->icon('icon-ellipsis-h')
+            ->buttonClass('btn btn-action')
+            ->listCheck(true)
+            ->getChildToolbar();
+
+        $actions->standardButton('confirm', 'COM_SERVICEDESKPLUS_MAPPING_CONFIRM', 'usermap.confirm')
             ->icon('icon-check')
             ->listCheck(true);
 
-        $toolbar->standardButton('suspend', 'COM_SERVICEDESKPLUS_MAPPING_SUSPEND')
-            ->task('usermap.suspend')
+        $actions->standardButton('suspend', 'COM_SERVICEDESKPLUS_MAPPING_SUSPEND', 'usermap.suspend')
             ->icon('icon-lock')
             ->listCheck(true);
 
-        $toolbar->standardButton('rematch', 'COM_SERVICEDESKPLUS_MAPPING_REMATCH')
-            ->task('usermap.rematch')
+        $actions->standardButton('rematch', 'COM_SERVICEDESKPLUS_MAPPING_REMATCH', 'usermap.rematch')
             ->icon('icon-refresh')
             ->listCheck(true);
 
-        // Leaves the component for the administrator dashboard; unsaved changes are discarded.
-        $toolbar->linkButton('close', 'JTOOLBAR_CLOSE')
+        // Leaves the component for the administrator dashboard.
+        $toolbar->linkButton('cancel', 'JTOOLBAR_CLOSE')
             ->url('index.php')
+            ->buttonClass('btn btn-danger')
             ->icon('icon-times');
 
         $toolbar->preferences('com_servicedeskplus');
+        $toolbar->help('', false, AdminUi::HELP_URL);
     }
 }

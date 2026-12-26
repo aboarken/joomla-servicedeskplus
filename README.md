@@ -108,7 +108,7 @@ Joomla acts as the user-facing portal, while ServiceDesk Plus remains the primar
 | Requirement | Version / Details |
 |---|---|
 | Joomla | 6.x (6.0 or later; updates are offered to Joomla 6 sites) |
-| PHP | 8.3 or later, with the OpenSSL (AES-256-GCM) and cURL extensions |
+| PHP | 8.3 or later, with the OpenSSL (AES-256-GCM) and cURL extensions. Tested with 8.3, 8.5 and 8.6; every build also runs the unit tests on 8.4, 8.5 and 8.6 |
 | ManageEngine ServiceDesk Plus | REST API access |
 | ServiceDesk Plus deployment | On-Premises |
 | Database | Supported Joomla database engine |
@@ -198,7 +198,7 @@ API credentials should be stored securely and should never be exposed to fronten
 - Every administrator page and task needs the component's *Configure* permission.
 - When a Joomla account is deleted, its mapping is released the next time its ServiceDesk Plus user is matched, so the person's new account can be linked.
 - A portal user who is linked to the API technician's ServiceDesk Plus user (for example by an administrator before 1.31.6) sees no approvals and cannot open or decide any.
-- Rate limits per user and hour: decisions (*Integration Settings*), new requests, attachment downloads (200) and Find Endpoints runs (60, administrators). A form sent twice, also at the same moment, acts once.
+- Rate limits per user and hour: decisions (*Integration Settings*), new requests, attachment downloads (200), project pages that are not the user's (30) and Find Endpoints runs (60, administrators). A form sent twice, also at the same moment, acts once.
 - Answers from ServiceDesk Plus are limited to 16 MB (attachment downloads: 32 MB).
 - The portal sets no `style` attributes and no inline scripts, so it works with a strict Content-Security-Policy.
 - **Logs:** `administrator/logs/com_servicedeskplus.php` holds warnings, errors and every change sent to ServiceDesk Plus. The reads of each page are written only while *System → Global Configuration → Debug System* is on (use it to troubleshoot, then turn it off). Keys are never written.

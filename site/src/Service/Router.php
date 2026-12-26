@@ -84,12 +84,12 @@ final class Router extends RouterView
     {
         $id = (string) $id;
 
-        return preg_match('/^[0-9]{1,20}$/', $id) ? [$id => $id] : [];
+        return preg_match('/^[0-9]{1,20}$/D', $id) ? [$id => $id] : [];
     }
 
     public function getRequestId($segment, $query): string|false
     {
-        return preg_match('/^[0-9]{1,20}$/', (string) $segment) ? (string) $segment : false;
+        return preg_match('/^[0-9]{1,20}$/D', (string) $segment) ? (string) $segment : false;
     }
 
     /**

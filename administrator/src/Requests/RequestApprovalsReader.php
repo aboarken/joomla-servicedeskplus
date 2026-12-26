@@ -83,7 +83,7 @@ final class RequestApprovalsReader
         $levels = array_filter(\array_slice($levels, 0, self::MAX_LEVELS), static fn (array $l): bool => !self::isDeleted($l));
         $ids    = array_values(array_filter(
             array_map(static fn (array $l): string => SdpFields::string($l, 'id'), $levels),
-            static fn (string $id): bool => (bool) preg_match('/^[1-9][0-9]{0,19}$/', $id)
+            static fn (string $id): bool => (bool) preg_match('/^[1-9][0-9]{0,19}$/D', $id)
         ));
 
         // The approvals of every level, read at once.
