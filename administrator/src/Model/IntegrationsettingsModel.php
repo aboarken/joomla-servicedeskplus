@@ -25,7 +25,7 @@ use SdpPortal\Component\ServiceDeskPlus\Administrator\Settings\Settings;
 final class IntegrationsettingsModel extends FormModel
 {
     /** Characters accepted in an SDP authtoken. */
-    public const KEY_PATTERN = '/^[A-Za-z0-9._-]{16,128}$/';
+    public const KEY_PATTERN = '/^[A-Za-z0-9._-]{16,128}$/D';
 
     public function getForm($data = [], $loadData = true)
     {

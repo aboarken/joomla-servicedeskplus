@@ -33,7 +33,7 @@ final class HtmlView extends BaseHtmlView
         $model = $this->getModel();
         $id    = Factory::getApplication()->getInput()->getString('project_id', '');
 
-        $this->projectId = preg_match('/^[0-9]{1,20}$/', $id) ? $id : '';
+        $this->projectId = preg_match('/^[0-9]{1,20}$/D', $id) ? $id : '';
 
         try {
             $this->item = $model->getItem();

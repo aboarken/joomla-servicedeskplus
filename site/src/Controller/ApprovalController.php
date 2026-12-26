@@ -89,7 +89,7 @@ final class ApprovalController extends BaseController
         $module       = ApprovalModule::normalize($this->input->getCmd('module', '')) ?? ApprovalModule::REQUEST;
 
         foreach ([$requestId, $levelId, $approvalId, $attachmentId] as $id) {
-            if (!preg_match('/^[0-9]{1,20}$/', $id)) {
+            if (!preg_match('/^[0-9]{1,20}$/D', $id)) {
                 throw new RouteNotFoundException(Text::_('JERROR_PAGE_NOT_FOUND'), 404);
             }
         }
@@ -217,7 +217,7 @@ final class ApprovalController extends BaseController
             . ($module !== ApprovalModule::REQUEST ? '&module=' . $module : '');
         $listUrl   = 'index.php?option=com_servicedeskplus&view=approvals';
 
-        $validIds  = array_filter([$approvalId, $requestId, $levelId], static fn (string $id): bool => (bool) preg_match('/^[0-9]{1,20}$/', $id));
+        $validIds  = array_filter([$approvalId, $requestId, $levelId], static fn (string $id): bool => (bool) preg_match('/^[0-9]{1,20}$/D', $id));
 
         $this->setRedirect(Route::_(\count($validIds) === 3 ? $detailUrl : $listUrl, false));
 

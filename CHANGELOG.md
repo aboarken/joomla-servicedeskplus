@@ -3,6 +3,25 @@
 All notable changes to `com_servicedeskplus` are documented in this file.
 Versions follow the component manifest (`servicedeskplus.xml`) and use [Semantic Versioning](https://semver.org/).
 
+## [1.45.0] - 2026-12-26
+
+### Changed
+- **Backend pages look like Joomla's own.** Integration Settings, User Mappings, the mapping form and Find Endpoints are built from the Joomla backend's own parts:
+  - *Integration Settings:* a white card with one tab per group (Connection, My Requests, Approvals, Users, Cache and rate limits, System). The toolbar has **Save**, a red **Close** and **Help**.
+  - *User Mappings:* column titles sort the list, Confirm / Suspend / Match again are in Joomla's **Actions** menu, statuses have icons, columns can be hidden, and the page no longer scrolls sideways. The e-mail a mapping was made with is shown only when it differs from the user's current one.
+  - *Find Endpoints:* cards have Joomla's titles with icons; results have icons; the **Check** button no longer breaks over two lines; a documentation link shows one "new window" icon instead of two.
+  - Notices have Joomla's icons. Each page has a **Help** button (opens the README).
+- **PHP 8.5 and 8.6:** the extension runs on both without errors, warnings or deprecation notices (one notice on Find Endpoints under PHP 8.5 was fixed). Every build now also runs the unit tests on PHP 8.4, 8.5 and 8.6.
+
+### Security
+Third security audit (`docs/audit/2026-12-audit-3.md`): no critical or high finding. Fixed:
+- **My Projects, load:** parallel page loads of one user now wait for the first one instead of each reading ServiceDesk Plus (up to 200 calls each). A project page that is not the user's is remembered for the cache time, and after 30 such pages in an hour no further ones are looked up.
+- **Milestone pages:** a milestone opens only when the project's own milestone list holds it. Before, this relied on ServiceDesk Plus refusing a milestone asked for under another project.
+- **Ids:** an id followed by an encoded line break (`%0A`) is refused everywhere (404). Before, it could cause an error page (HTTP 500); no data was exposed.
+- **Projects:** a project the API technician may not read now answers "not found", like a missing one.
+- **Dashboard:** the Resolved / Closed / Canceled figures are left out if ServiceDesk Plus answers the count with another person's request.
+- **API key:** function parameters that carry the key are marked sensitive, so PHP leaves them out of error traces.
+
 ## [1.44.2] - 2026-12-22
 
 ### Changed

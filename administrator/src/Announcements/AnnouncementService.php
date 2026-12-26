@@ -86,7 +86,7 @@ final class AnnouncementService
             if (
                 self::isRestricted($row) && !\is_array($row['user_groups'] ?? null)
                 && self::inPeriod($row, $now) && self::isPublic($row)
-                && preg_match('/^[1-9][0-9]{0,19}$/', $id)
+                && preg_match('/^[1-9][0-9]{0,19}$/D', $id)
                 && !$this->profile($identity, $client)['technician']
             ) {
                 $needFull[] = $id;
@@ -259,7 +259,7 @@ final class AnnouncementService
         foreach ($list as $item) {
             $id = \is_array($item) ? ($item['id'] ?? null) : $item;
 
-            if (\is_scalar($id) && preg_match('/^[0-9]{1,20}$/', (string) $id)) {
+            if (\is_scalar($id) && preg_match('/^[0-9]{1,20}$/D', (string) $id)) {
                 $ids[] = (string) $id;
             }
         }

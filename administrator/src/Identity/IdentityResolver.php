@@ -177,7 +177,7 @@ final class IdentityResolver
         foreach ($candidates as $user) {
             $id = isset($user['id']) ? (string) $user['id'] : '';
 
-            if (preg_match('/^[0-9]{1,20}$/', $id) && EmailNormalizer::normalize($user['email_id'] ?? '') === $email) {
+            if (preg_match('/^[0-9]{1,20}$/D', $id) && EmailNormalizer::normalize($user['email_id'] ?? '') === $email) {
                 $ids[$id] = true;
             }
         }

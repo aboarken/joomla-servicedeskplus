@@ -328,7 +328,7 @@ final class Diagnostics
 
         $id = (string) ($exact[0]['id'] ?? '');
 
-        if (!preg_match('/^[0-9]{1,20}$/', $id)) {
+        if (!preg_match('/^[0-9]{1,20}$/D', $id)) {
             $lines[] = ['label' => 'The matching user has no usable id.', 'value' => '', 'ok' => false];
 
             return $lines;

@@ -66,7 +66,7 @@ final class UsermappingsModel extends ListModel
         $search = trim((string) $this->getState('filter.search'));
 
         if ($search !== '') {
-            if (preg_match('/^[0-9]{1,20}$/', $search)) {
+            if (preg_match('/^[0-9]{1,20}$/D', $search)) {
                 // A Joomla user id fits in 9 digits; longer numbers can only be SDP ids.
                 $jid = \strlen($search) <= 9 ? (int) $search : 0;
                 $query->where('(' . $db->quoteName('m.sdp_user_id') . ' = :sid OR ' . $db->quoteName('m.joomla_user_id') . ' = :jid)')

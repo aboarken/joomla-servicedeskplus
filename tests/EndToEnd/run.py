@@ -287,6 +287,9 @@ def main():
     check('site: a milestone of another user\'s project is a 404 (no IDOR)', status == 404 and 'SECRET-MILESTONE' not in html, status)
     status, html, _, _ = ali.request('/' + OPTION + '&view=milestone&project_id=601&id=62')
     check('site: a milestone opened through another (own) project is a 404', status == 404 and 'SECRET-MILESTONE' not in html, status)
+    # A milestone of another project asked for through an own project: never shown.
+    status, html, _, _ = ali.request('/' + OPTION + '&view=milestone&project_id=600&id=62')
+    check('site: another project\'s milestone through an own project is a 404', status == 404 and 'SECRET-MILESTONE' not in html, status)
     status, html, _, _ = ali.request('/' + OPTION + '&view=project&id=602')
     check('site: a project the user is not a member of is a 404 (no IDOR)', status == 404 and 'SECRET-PROJECT' not in html, status)
     status, html, _, _ = plain.request('/' + OPTION + '&view=projects')
@@ -294,6 +297,14 @@ def main():
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=300')
     check('site: another user\'s request is a 404 (no IDOR)', status == 404 and 'SECRET-SALARY-DATA' not in html and 'MONA-PRIVATE-TASK' not in html, status)
+
+    # An id followed by an encoded line break is not another spelling of that id: 404, never a 500.
+    for view in ['request&id=100%0A', 'project&id=600%0A', 'milestone&project_id=600&id=61%0A', 'milestone&project_id=600%0A&id=61',
+                 'asset&id=700%0A', 'announcement&id=11%0A', 'approval&id=3%0A&request_id=200&level_id=20', 'approval&id=3&request_id=200%0A&level_id=20']:
+        status, html, _, _ = ali.request('/' + OPTION + '&view=' + view)
+        check('site: an id with a line break is a 404 (' + view.split('&')[0] + ')', status == 404 and not php_problems(html), status)
+    status, html, _, _ = ali.request('/' + OPTION + '&task=approval.attachment&id=3&request_id=200&level_id=20&file=9%0A')
+    check('site: an attachment id with a line break is refused, never a 500', status in (400, 403, 404), status)
 
     status, html, _, _ = ali.request('/' + OPTION + '&view=request&id=0100')
     check('site: an id with a leading zero is refused', status == 404, status)

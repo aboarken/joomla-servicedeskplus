@@ -61,7 +61,7 @@ final class SubmissionGuard
      */
     public function consume(string $token): string
     {
-        if (!preg_match('/^[a-f0-9]{32}$/', $token)) {
+        if (!preg_match('/^[a-f0-9]{32}$/D', $token)) {
             return self::UNKNOWN;
         }
 

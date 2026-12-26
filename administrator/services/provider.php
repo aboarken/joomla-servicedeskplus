@@ -217,7 +217,10 @@ return new class () implements ServiceProviderInterface {
                 $serviceClient($c),
                 $c->get(UserCacheInterface::class),
                 $c->get(AuditLogInterface::class),
-                $c->get(JoomlaLogger::class)
+                $c->get(JoomlaLogger::class),
+                $c->get(DbAuditLog::class),
+                $c->get(DecisionLock::class),
+                $c->get(SettingsRepository::class)->load()->parallelRequests()
             )
         );
 

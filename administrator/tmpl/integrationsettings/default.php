@@ -10,6 +10,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use SdpPortal\Component\ServiceDeskPlus\Administrator\Security\SecretProvider;
+use SdpPortal\Component\ServiceDeskPlus\Administrator\View\AdminUi;
 
 /** @var \SdpPortal\Component\ServiceDeskPlus\Administrator\View\Integrationsettings\HtmlView $this */
 
@@ -22,69 +23,63 @@ $secretLabel = match ($this->secretSource) {
     SecretProvider::SOURCE_JOOMLA => 'COM_SERVICEDESKPLUS_SETTINGS_SECRET_JOOMLA',
     default                       => 'COM_SERVICEDESKPLUS_SETTINGS_SECRET_NONE',
 };
+
+// Tab (and fieldset of forms/settings.xml) => its label.
+$tabs = [
+    'connection' => 'COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_CONNECTION',
+    'requests'   => 'COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_REQUESTS',
+    'approvals'  => 'COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_APPROVALS',
+    'users'      => 'COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_USERS',
+    'limits'     => 'COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_LIMITS',
+    'system'     => 'COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_SYSTEM',
+];
 ?>
 <form action="<?php echo Route::_('index.php?option=com_servicedeskplus&view=integrationsettings'); ?>"
-      method="post" name="adminForm" id="adminForm" class="form-validate" autocomplete="off">
-
-    <div class="card mb-3">
-        <div class="card-body">
-            <h2 class="h5"><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_STATUS'); ?></h2>
-            <ul class="list-unstyled mb-0">
-                <li>
-                    <?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_KEY_STATUS'); ?>:
-                    <strong><?php echo Text::_($this->hasServiceKey ? 'COM_SERVICEDESKPLUS_SETTINGS_KEY_STORED' : 'COM_SERVICEDESKPLUS_SETTINGS_KEY_MISSING'); ?></strong>
-                </li>
-                <li>
-                    <?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_SECRET_SOURCE'); ?>:
-                    <strong><?php echo Text::_($secretLabel); ?></strong>
-                </li>
-            </ul>
-        </div>
-    </div>
+      method="post" name="adminForm" id="adminForm" class="form-validate" autocomplete="off"
+      aria-label="<?php echo $this->escape(Text::_('COM_SERVICEDESKPLUS_SETTINGS_TITLE')); ?>">
 
     <?php if (!$this->isHttps) : ?>
-        <div class="alert alert-warning"><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_WARN_HTTP'); ?></div>
+        <?php echo AdminUi::alert('warning', Text::_('COM_SERVICEDESKPLUS_SETTINGS_WARN_HTTP')); ?>
     <?php endif; ?>
 
     <?php if ($this->insecureTls) : ?>
-        <div class="alert alert-danger"><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_WARN_NO_VERIFY'); ?></div>
+        <?php echo AdminUi::alert('danger', Text::_('COM_SERVICEDESKPLUS_SETTINGS_WARN_NO_VERIFY')); ?>
     <?php elseif ($this->isPinned) : ?>
-        <div class="alert alert-success"><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_PINNED'); ?></div>
+        <?php echo AdminUi::alert('success', Text::_('COM_SERVICEDESKPLUS_SETTINGS_PINNED')); ?>
     <?php endif; ?>
 
     <?php if ($this->secretSource !== SecretProvider::SOURCE_ENV) : ?>
-        <div class="alert alert-info"><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_HINT_ENV_SECRET'); ?></div>
+        <?php echo AdminUi::alert('info', Text::_('COM_SERVICEDESKPLUS_SETTINGS_HINT_ENV_SECRET')); ?>
     <?php endif; ?>
 
-    <fieldset class="options-form">
-        <legend><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_CONNECTION'); ?></legend>
-        <?php echo $this->form->renderFieldset('connection'); ?>
-    </fieldset>
+    <?php // One tab per group of settings, in a white card, as Joomla's own configuration pages. ?>
+    <div class="main-card">
+        <?php echo HTMLHelper::_('uitab.startTabSet', 'sdpSettings', ['active' => 'connection', 'recall' => true, 'breakpoint' => 768]); ?>
 
-    <fieldset class="options-form">
-        <legend><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_REQUESTS'); ?></legend>
-        <?php echo $this->form->renderFieldset('requests'); ?>
-    </fieldset>
+        <?php foreach ($tabs as $name => $labelKey) : ?>
+            <?php echo HTMLHelper::_('uitab.addTab', 'sdpSettings', $name, Text::_($labelKey)); ?>
+            <?php if ($name === 'connection') : ?>
+                <fieldset class="options-form">
+                    <legend><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_STATUS'); ?></legend>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3"><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_KEY_STATUS'); ?></dt>
+                        <dd class="col-sm-9"><?php echo $this->hasServiceKey
+                            ? AdminUi::badge('bg-success', 'icon-check', Text::_('COM_SERVICEDESKPLUS_SETTINGS_KEY_STORED'))
+                            : AdminUi::badge('bg-danger', 'icon-times', Text::_('COM_SERVICEDESKPLUS_SETTINGS_KEY_MISSING')); ?></dd>
+                        <dt class="col-sm-3"><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_SECRET_SOURCE'); ?></dt>
+                        <dd class="col-sm-9 mb-0"><?php echo Text::_($secretLabel); ?></dd>
+                    </dl>
+                </fieldset>
+            <?php endif; ?>
+            <fieldset class="options-form">
+                <legend><?php echo Text::_($labelKey); ?></legend>
+                <?php echo $this->form->renderFieldset($name); ?>
+            </fieldset>
+            <?php echo HTMLHelper::_('uitab.endTab'); ?>
+        <?php endforeach; ?>
 
-    <fieldset class="options-form">
-        <legend><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_APPROVALS'); ?></legend>
-        <?php echo $this->form->renderFieldset('approvals'); ?>
-    </fieldset>
-
-    <fieldset class="options-form">
-        <legend><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_USERS'); ?></legend>
-        <?php echo $this->form->renderFieldset('users'); ?>
-    </fieldset>
-
-    <fieldset class="options-form">
-        <legend><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_LIMITS'); ?></legend>
-        <?php echo $this->form->renderFieldset('limits'); ?>
-    </fieldset>
-
-    <fieldset class="options-form">
-        <legend><?php echo Text::_('COM_SERVICEDESKPLUS_SETTINGS_FIELDSET_SYSTEM'); ?></legend>
-        <?php echo $this->form->renderFieldset('system'); ?>
-    </fieldset>
+        <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
+    </div>
 
     <input type="hidden" name="task" value="">
     <?php echo HTMLHelper::_('form.token'); ?>

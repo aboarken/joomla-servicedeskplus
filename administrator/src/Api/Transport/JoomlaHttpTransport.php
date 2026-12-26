@@ -52,7 +52,7 @@ final class JoomlaHttpTransport implements ParallelTransportInterface
     {
     }
 
-    public function send(string $method, string $url, array $headers, ?string $body): TransportResponse
+    public function send(string $method, string $url, #[\SensitiveParameter] array $headers, ?string $body): TransportResponse
     {
         if ($method === 'GET' && \function_exists('curl_init')) {
             // The handle is freed when it goes out of scope (curl_close() does nothing since PHP 8
@@ -70,7 +70,7 @@ final class JoomlaHttpTransport implements ParallelTransportInterface
         return $this->sendWithJoomla($method, $url, $headers, $body);
     }
 
-    public function getAll(array $requests, int $concurrency): array
+    public function getAll(#[\SensitiveParameter] array $requests, int $concurrency): array
     {
         if (!\function_exists('curl_multi_init')) {
             return $this->sendEach($requests);
@@ -148,7 +148,7 @@ final class JoomlaHttpTransport implements ParallelTransportInterface
      *
      * @return array<int|string, TransportResponse|TransportException>
      */
-    private function sendEach(array $requests): array
+    private function sendEach(#[\SensitiveParameter] array $requests): array
     {
         $out = [];
 
@@ -166,7 +166,7 @@ final class JoomlaHttpTransport implements ParallelTransportInterface
     /**
      * @param  array<string, string>  $headers
      */
-    private function sendWithJoomla(string $method, string $url, array $headers, ?string $body): TransportResponse
+    private function sendWithJoomla(string $method, string $url, #[\SensitiveParameter] array $headers, ?string $body): TransportResponse
     {
         $http    = $this->http();
         $timeout = $this->config->timeout;
@@ -195,7 +195,7 @@ final class JoomlaHttpTransport implements ParallelTransportInterface
      *
      * @param  array<string, string>  $headers
      */
-    private function handle(string $url, array $headers): \CurlHandle
+    private function handle(string $url, #[\SensitiveParameter] array $headers): \CurlHandle
     {
         $handle = curl_init();
 

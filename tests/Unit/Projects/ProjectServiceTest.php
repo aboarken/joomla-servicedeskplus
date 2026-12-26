@@ -50,6 +50,10 @@ final class ProjectServiceTest extends SdpTestCase
                     ['id' => '100', 'display_id' => '41', 'title' => 'Kick-off'],
                 ]]),
                 '/api/v3/projects/1/milestones/11'   => FakeTransport::json(['milestone' => ['id' => '11', 'title' => 'Design', 'status' => ['name' => 'Open'], 'project' => ['id' => '1'], 'description' => 'Draw it']]),
+                // A server that does not check the parent: project 3's milestone answers under project 1 too.
+                '/api/v3/projects/1/milestones/31'   => FakeTransport::json(['milestone' => ['id' => '31', 'title' => 'Secret']]),
+                '/api/v3/projects/1/milestones/31/tasks' => FakeTransport::json(['tasks' => [['id' => '311', 'title' => 'Secret task']]]),
+                '/api/v3/projects/7'                 => FakeTransport::json(['response_status' => ['status' => 'failed']], 403),
                 '/api/v3/projects/3/milestones/31'   => FakeTransport::json(['milestone' => ['id' => '31', 'title' => 'Secret', 'project' => ['id' => '3']]]),
                 '/api/v3/projects/1/milestones/11/tasks' => FakeTransport::json(['tasks' => [
                     ['id' => '112', 'title' => 'Review', 'status' => ['name' => 'Open'], 'percentage_completion' => '50'],
@@ -64,7 +68,7 @@ final class ProjectServiceTest extends SdpTestCase
 
         $this->audit = new RecordingAudit();
 
-        return new ProjectService(static fn () => $client, new ArrayCache(), $this->audit, new NullLogger());
+        return new ProjectService(static fn () => $client, new ArrayCache(), $this->audit, new NullLogger(), $this->audit);
     }
 
     public function testOnlyProjectsTheUserOwnsOrIsAMemberOfAreListed(): void
@@ -138,5 +142,96 @@ final class ProjectServiceTest extends SdpTestCase
         self::assertSame(30, ProjectService::progressOf([], 'Open', 30));
         self::assertNull(ProjectService::progressOf([], 'Open', null));
         self::assertSame(100, ProjectService::progressOf([], 'Closed', null));
+    }
+
+    /** @return list<string> paths of the recorded calls */
+    private function paths(): array
+    {
+        return array_map(static fn (array $c): string => (string) parse_url($c['url'], PHP_URL_PATH), $this->transport->sent);
+    }
+
+    public function testAMilestoneThatIsNotInTheProjectsOwnListIsNotFound(): void
+    {
+        $service = $this->service();
+
+        try {
+            $service->getMilestoneForUser(Identity::matched(7, '501'), '1', '31');
+            self::fail('Expected ProjectNotFound');
+        } catch (ProjectNotFound) {
+        }
+
+        // Neither the milestone nor its tasks were asked for.
+        self::assertNotContains('/api/v3/projects/1/milestones/31', $this->paths());
+        self::assertNotContains('/api/v3/projects/1/milestones/31/tasks', $this->paths());
+    }
+
+    public function testARefusedProjectIsRememberedAndNotAskedForAgain(): void
+    {
+        $service = $this->service();
+        $me      = Identity::matched(7, '501');
+
+        foreach ([1, 2] as $attempt) {
+            try {
+                $service->getForUser($me, '3');
+                self::fail('Expected ProjectNotFound');
+            } catch (ProjectNotFound) {
+            }
+        }
+
+        self::assertSame(1, \count(array_keys($this->paths(), '/api/v3/projects/3', true)));
+        self::assertSame(['project.view denied project:3'], $this->audit->lines());
+    }
+
+    public function testAProjectTheApiTechnicianMayNotReadIsNotFoundLikeAMissingOne(): void
+    {
+        $service = $this->service();
+
+        foreach (['7', '999'] as $id) {
+            try {
+                $service->getForUser(Identity::matched(7, '501'), $id);
+                self::fail('Expected ProjectNotFound');
+            } catch (ProjectNotFound) {
+            }
+        }
+
+        // The same trace for both: one refused page each.
+        self::assertSame(['project.view denied project:7', 'project.view denied project:999'], $this->audit->lines());
+    }
+
+    public function testAfterTooManyRefusedPagesServiceDeskPlusIsNotAskedAnymore(): void
+    {
+        $service = $this->service();
+        $me      = Identity::matched(7, '501');
+
+        for ($id = 1000; $id < 1000 + ProjectService::MAX_MISSES_PER_HOUR + 5; $id++) {
+            try {
+                $service->getForUser($me, (string) $id);
+            } catch (ProjectNotFound) {
+            }
+        }
+
+        $asked = array_filter($this->paths(), static fn (string $p): bool => (bool) preg_match('#^/api/v3/projects/1[0-9]{3}$#D', $p));
+
+        self::assertCount(ProjectService::MAX_MISSES_PER_HOUR, $asked);
+        self::assertCount(ProjectService::MAX_MISSES_PER_HOUR, $this->audit->rows);
+        // The user's own projects still open.
+        self::assertSame('Member', $service->getForUser($me, '1')->project->title);
+    }
+
+    public function testAnIdWithALineBreakIsNotFound(): void
+    {
+        $service = $this->service();
+
+        foreach ([["1\n", null], ['1', "11\n"]] as [$project, $milestone]) {
+            try {
+                $milestone === null
+                    ? $service->getForUser(Identity::matched(7, '501'), $project)
+                    : $service->getMilestoneForUser(Identity::matched(7, '501'), $project, $milestone);
+                self::fail('Expected ProjectNotFound');
+            } catch (ProjectNotFound) {
+            }
+        }
+
+        self::assertSame([], array_filter($this->paths(), static fn (string $p): bool => str_contains($p, "\n")));
     }
 }

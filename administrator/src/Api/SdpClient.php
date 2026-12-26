@@ -156,7 +156,7 @@ final class SdpClient
      */
     public function probe(string $path, ?ListInfo $listInfo = null): ProbeResult
     {
-        $single = (bool) preg_match('#/[0-9]{1,20}$#', $path);
+        $single = (bool) preg_match('#/[0-9]{1,20}$#D', $path);
         $data   = $this->get($path, $single || $listInfo === null ? null : ['list_info' => $listInfo->toArray()]);
         $meta   = \is_array($data['list_info'] ?? null) ? $data['list_info'] : [];
         $total  = isset($meta['total_count']) && is_numeric($meta['total_count']) ? (int) $meta['total_count'] : null;
@@ -728,7 +728,7 @@ final class SdpClient
         $prefix = '/api/v3/requests/' . self::id($requestId) . '/';
         $path   = (string) parse_url($contentUrl, PHP_URL_PATH);
 
-        if (!preg_match('#^' . preg_quote($prefix, '#') . '(notifications|notes)/[0-9]{1,20}$#', $path, $m)) {
+        if (!preg_match('#^' . preg_quote($prefix, '#') . '(notifications|notes)/[0-9]{1,20}$#D', $path, $m)) {
             throw new \InvalidArgumentException('Unexpected conversation content_url');
         }
 
@@ -1004,7 +1004,7 @@ final class SdpClient
 
         // One spelling per id: "0123" would reach the same record as "123" but under another
         // name (e.g. another decision lock), so leading zeros are refused.
-        if (!preg_match('/^[1-9][0-9]{0,19}$/', $id)) {
+        if (!preg_match('/^[1-9][0-9]{0,19}$/D', $id)) {
             throw new \InvalidArgumentException('Invalid ServiceDesk Plus id');
         }
 
@@ -1191,7 +1191,7 @@ final class SdpClient
      * @param  array<string, string>  $headers
      * @param  list<string>           $secrets
      */
-    private function transmit(string $method, string $path, string $url, array $headers, ?string $body, array $secrets): TransportResponse
+    private function transmit(string $method, string $path, string $url, #[\SensitiveParameter] array $headers, ?string $body, #[\SensitiveParameter] array $secrets): TransportResponse
     {
         // A read that fails to connect (e.g. a dropped TLS handshake) is tried once more.
         // Writes are never repeated: the first attempt may have reached SDP.
@@ -1233,7 +1233,7 @@ final class SdpClient
      */
     private function request(string $method, string $path, ?array $input, #[\SensitiveParameter] string $authtoken, ?array $raw = null, array $query = []): array
     {
-        if (!preg_match('#^/api/v3(/[a-z0-9_]+)+$#', $path)) {
+        if (!preg_match('#^/api/v3(/[a-z0-9_]+)+$#D', $path)) {
             throw new \InvalidArgumentException('Invalid SDP API path');
         }
 
@@ -1274,7 +1274,7 @@ final class SdpClient
      *
      * @return array<string, mixed>
      */
-    private function finish(string $method, string $path, TransportResponse $response, ?int $elapsed, array $secrets, bool $batched = false): array
+    private function finish(string $method, string $path, TransportResponse $response, ?int $elapsed, #[\SensitiveParameter] array $secrets, bool $batched = false): array
     {
         $ms = $response->timing['total'] ?? $elapsed ?? 0;
         PageStats::add($path, $ms, !$batched);

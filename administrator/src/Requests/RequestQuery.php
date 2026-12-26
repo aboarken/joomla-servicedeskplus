@@ -180,7 +180,7 @@ final class RequestQuery
 
     public function isIdSearch(): bool
     {
-        return preg_match('/^#?[0-9]{1,20}$/', $this->search) === 1;
+        return preg_match('/^#?[0-9]{1,20}$/D', $this->search) === 1;
     }
 
     public function searchId(): string
